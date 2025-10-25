@@ -1,0 +1,1791 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rocket Launch Height - Interactive Physics Lesson</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Chart.js for Graphing -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Styles (unchanged design/theme with dark mode support) -->
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --color-primary: #0078ff;
+        --color-secondary: #00d4ff;
+        --color-background: #f8fbff;
+        --color-text: #0b2545;
+        --color-card: #ffffff;
+        --color-border: #e3f2fd;
+        --color-success: #00c853;
+        --color-warning: #ffa726;
+        --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+    }
+
+    /* Dark mode variables */
+    [data-theme="dark"] {
+        --color-background: #1a202c;
+        --color-text: #e2e8f0;
+        --color-card: #2d3748;
+        --color-border: #4a5568;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+        font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--color-background);
+        color: var(--color-text);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    .page-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+        background: var(--color-card);
+        border-bottom: 2px solid var(--color-border);
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    .theme-toggle {
+        width: 40px;
+        height: 40px;
+        border: 2px solid var(--color-border);
+        border-radius: 12px;
+        background: var(--color-background);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+    }
+
+    .theme-toggle:hover {
+        transform: scale(1.05);
+        border-color: var(--color-primary);
+    }
+
+    /* Main Layout */
+    .main-layout {
+        display: flex;
+        flex: 1;
+    }
+
+    .mode-tabs {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .mode-btn {
+        width: 50%;
+        padding: 12px 24px;
+        font-weight: 600;
+        border-radius: 12px;
+        border: 2px solid var(--color-border);
+        background: linear-gradient(135deg, #0078ff, #00d4ff);
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+        border-color: #005bb5;
+        background: linear-gradient(135deg, #005bb5, #00b7eb);
+    }
+
+    .mode-btn.active {
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        color: white;
+        border-color: #c2410c;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 280px;
+        background: var(--color-card);
+        border-right: 2px solid var(--color-border);
+        padding: 24px;
+        overflow-y: auto;
+        height: calc(100vh - 72px);
+        position: sticky;
+        top: 72px;
+    }
+
+    .sidebar-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        margin-bottom: 16px;
+    }
+
+    .lesson-item {
+        background: var(--color-background);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .lesson-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+        transform: scaleY(0);
+        transition: transform 0.2s ease;
+    }
+
+    .lesson-item:hover {
+        transform: translateX(4px);
+        border-color: var(--color-border);
+    }
+
+    .lesson-item.active {
+        background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+        border-color: var(--color-primary);
+    }
+
+    .lesson-item.active::before {
+        transform: scaleY(1);
+    }
+
+    .lesson-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin-right: 12px;
+        vertical-align: middle;
+    }
+
+    .lesson-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .lesson-progress {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .progress-bar {
+        flex: 1;
+        height: 4px;
+        background: var(--color-border);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+        width: 35%;
+        transition: width 0.4s ease;
+    }
+
+    /* Content Area */
+    .content-area {
+        flex: 1;
+        padding: 32px;
+        overflow-y: auto;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Cards */
+    .card {
+        background: var(--color-card);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--color-border);
+        transition: all 0.3s ease;
+        animation: cardEnter 0.4s ease;
+    }
+
+    @keyframes cardEnter {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card:hover {
+        box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .card:has(.card-large-title) {
+        background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--color-border);
+        transition: all 0.3s ease;
+        animation: cardEnter 0.4s ease;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    .card-large-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #e9eaec;
+        margin-bottom: 16px;
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    .card-subtitle {
+        font-size: 1rem;
+        color: #e9eaec;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    /* Learning Goals */
+    .goals-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .goal-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+        background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+        border-radius: 12px;
+        border-left: 4px solid var(--color-primary);
+    }
+
+    .goal-icon {
+        color: var(--color-success);
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    /* Scenario Box */
+    .scenario-box {
+        background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+        border-radius: 12px;
+        padding: 24px;
+        border-left: 4px solid var(--color-secondary);
+        font-size: 1.05rem;
+        line-height: 1.8;
+    }
+
+    /* Visual Container */
+    .visual-container {
+        background: var(--color-background);
+        border-radius: 12px;
+        padding: 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+        border: 2px dashed var(--color-border);
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .visual-icon {
+        font-size: 4rem;
+        margin-bottom: 16px;
+        color: var(--color-primary);
+    }
+
+    /* Speech bubble for rocket label */
+    .rocket-bubble {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--color-text);
+        border-radius: 8px;
+        border: 2px solid var(--color-border);
+        font-weight: 600;
+        font-size: 0.9rem;
+        transform: translate(-50%, -120%);
+        pointer-events: none;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        opacity: 1;
+        transition: opacity 0.35s ease, top 0.12s ease, left 0.12s ease;
+    }
+
+    .rocket-bubble::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 8px solid rgba(255, 255, 255, 0.95);
+    }
+
+    /* Steps */
+    .steps-list {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .step-item {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .step-content h4 {
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .step-content p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    /* Fun fact */
+    .animated-fact {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .animated-fact.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Formula Box */
+    .formula-box {
+        background: var(--color-background);
+        border-radius: 12px;
+        padding: 24px;
+        font-family: 'Courier New', monospace;
+        font-size: 1.3rem;
+        text-align: center;
+        border: 2px solid var(--color-border);
+        margin: 16px 0;
+        font-weight: 600;
+    }
+
+    /* Simulation Panel */
+    .simulation-panel {
+        background: var(--color-background);
+        border-radius: 12px;
+        padding: 24px;
+        border: 2px solid var(--color-border);
+    }
+
+    .controls-group {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .control-item label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+
+    .control-desc {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    .slider-value {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--color-card);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        border: 3px solid var(--color-primary);
+        transition: all 0.15s ease;
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+        transform: scale(1.15);
+    }
+
+    .slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--color-card);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        border: 3px solid var(--color-primary);
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 32px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+    }
+
+    .btn-secondary {
+        background: var(--color-background);
+        color: var(--color-text);
+        border: 2px solid var(--color-border);
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--color-primary);
+        background: var(--color-card);
+    }
+
+    /* Results Panel */
+    .results-panel {
+        background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+        border-radius: 12px;
+        padding: 24px;
+        border: 2px solid var(--color-success);
+        margin-top: 24px;
+    }
+
+    .result-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .result-item:last-child {
+        border-bottom: none;
+    }
+
+    .result-label {
+        font-weight: 500;
+    }
+
+    .result-value {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--color-primary);
+    }
+
+    /* Code Block */
+    .code-block {
+        background: #1e293b;
+        border-radius: 12px;
+        padding: 24px;
+        overflow-x: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: #e2e8f0;
+        border: 2px solid #334155;
+    }
+
+    .code-block code {
+        display: block;
+        white-space: pre;
+    }
+
+    /* Hint Box */
+    .hint-box {
+        background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+        border-radius: 12px;
+        padding: 24px;
+        border-left: 4px solid var(--color-warning);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .hint-box:hover {
+        transform: translateX(4px);
+    }
+
+    .hint-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+
+    .hint-content ul {
+        margin-left: 24px;
+        margin-top: 8px;
+    }
+
+    .hint-content li {
+        margin-bottom: 8px;
+    }
+
+    /* Fun Facts Box */
+    .fun-fact-box {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+        border-radius: 24px;
+        padding: 32px;
+        border: 2px solid rgba(168, 85, 247, 0.3);
+        position: relative;
+    }
+
+    .fun-fact-box::before {
+        content: '✨';
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        font-size: 3rem;
+        opacity: 0.2;
+    }
+
+    /* Reflection Area */
+    .reflection-area {
+        width: 100%;
+        min-height: 120px;
+        padding: 16px;
+        border-radius: 12px;
+        border: 2px solid var(--color-border);
+        background: var(--color-background);
+        color: var(--color-text);
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+        resize: vertical;
+        transition: all 0.2s ease;
+    }
+
+    .reflection-area:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+    }
+
+    /* Real-World Grid */
+    .real-world-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .real-world-item {
+        background: var(--color-background);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        transition: all 0.2s ease;
+        border: 2px solid var(--color-border);
+    }
+
+    .real-world-item:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow);
+        border-color: var(--color-primary);
+    }
+
+    .real-world-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .real-world-item h4 {
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+
+    .real-world-item p {
+        font-size: 0.9rem;
+        color: #64748b;
+        line-height: 1.5;
+    }
+
+    /* Footer */
+    .footer {
+        background: var(--color-card);
+        border-top: 2px solid var(--color-border);
+        padding: 24px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    /* SVG Icons */
+    .icon {
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    /* Theme Toggle in Title Card */
+    .theme-toggle-card {
+        width: 40px;
+        height: 40px;
+        border: 2px solid var(--color-border);
+        border-radius: 12px;
+        background: var(--color-background);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+        position: absolute;
+        top: 32px;
+        right: 32px;
+    }
+
+    .theme-toggle-card:hover {
+        transform: scale(1.05);
+        border-color: var(--color-primary);
+    }
+
+    /* Flame Animation */
+    @keyframes flameAnim {
+        0% {
+            height: 30px;
+            opacity: 1;
+        }
+
+        50% {
+            height: 40px;
+            opacity: 0.7;
+        }
+
+        100% {
+            height: 30px;
+            opacity: 1;
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            z-index: 90;
+            transition: left 0.3s ease;
+        }
+
+        .content-area {
+            padding: 16px;
+        }
+
+        .header {
+            padding: 12px 16px;
+        }
+
+        .card {
+            padding: 24px;
+        }
+
+        .card-large-title {
+            font-size: 1.8rem;
+        }
+
+        .real-world-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .theme-toggle-card {
+            top: 24px;
+            right: 24px;
+        }
+    }
+</style>
+
+<div class="page-container">
+    <div class="main-layout">
+        <!-- Content Area -->
+        <main class="content-area">
+            <!-- Title Card -->
+            <div class="card" style="position: relative;">
+                <h1 class="card-large-title">🚀 Rocket Launch Height</h1>
+                <p class="card-subtitle">Learn how to evaluate polynomials to model the flight path of a rocket.</p>
+                <button class="theme-toggle-card" id="theme-toggle-card">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+
+            <div class="mode-tabs">
+                <button class="mode-btn active" data-mode="basic">Exploration</button>
+                <button class="mode-btn" data-mode="advanced">Deepening</button>
+            </div>
+
+            <div id="basic-mode">
+                <!-- 1. Learning Goals -->
+                <div class="card">
+                    <h2 class="card-title">Learning Goals</h2>
+                    <div class="goals-list">
+                        <div class="goal-item">
+                            <span class="goal-icon">✓</span>
+                            <span>Understand what a polynomial is and how to evaluate it for a given value.</span>
+                        </div>
+                        <div class="goal-item">
+                            <span class="goal-icon">✓</span>
+                            <span>Apply polynomial evaluation to a real-world physics problem.</span>
+                        </div>
+                        <div class="goal-item">
+                            <span class="goal-icon">✓</span>
+                            <span>Use a Python function to automate repetitive calculations.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Scenario -->
+                <div class="card">
+                    <h2 class="card-title">The Scenario</h2>
+                    <div class="scenario-box">
+                        A toy rocket's height (h) in meters, after a certain time (t) in seconds, is described by the
+                        polynomial equation: <strong id="scenario-formula">h(t) = 5t² + 3t + 2</strong>. An engineer
+                        wants to know the rocket's exact height at 0, 1, 2, and 3 seconds after launch to test its
+                        trajectory. Let's help them calculate it!
+                    </div>
+                </div>
+
+                <!-- 3. Visual Representation -->
+                <div class="card">
+                    <h2 class="card-title">Visual Representation</h2>
+                    <div class="visual-container">
+                        <div class="visual-icon">🚀</div>
+                        <p>This graph shows the rocket's height over time. The curved path is a
+                            <strong>parabola</strong>, which is the shape created by a quadratic polynomial like this
+                            one. Adjust the coefficients in the simulation below to see how the path changes!</p>
+                    </div>
+                </div>
+
+                <!-- 4. Simulation Area -->
+                <div class="card">
+                    <h2 class="card-title">Interactive Simulation</h2>
+                    <p style="margin-bottom: 16px;">Experiment with the polynomial coefficients (a, b, c in h(t) = a t²
+                        + b t + c) and time to see real-time changes in height. Launch the rocket to watch the
+                        animation!</p>
+                    <div class="simulation-panel">
+                        <div class="controls-group">
+                            <div class="control-item">
+                                <label>Coefficient a (t² term): <span class="slider-value"
+                                        id="a-value">5.0</span></label>
+                                <input type="range" class="slider" min="-10" max="10" step="0.1" value="5"
+                                    id="a-slider">
+                                <p class="control-desc">The coefficient 'a' determines the acceleration of the rocket
+                                    (acceleration = 2a m/s²). Positive values make it accelerate upwards, negative
+                                    simulate gravity.</p>
+                            </div>
+                            <div class="control-item">
+                                <label>Coefficient b (t term): <span class="slider-value"
+                                        id="b-value">3.0</span></label>
+                                <input type="range" class="slider" min="-10" max="10" step="0.1" value="3"
+                                    id="b-slider">
+                                <p class="control-desc">The coefficient 'b' represents the initial velocity (b m/s).</p>
+                            </div>
+                            <div class="control-item">
+                                <label>Coefficient c (constant): <span class="slider-value"
+                                        id="c-value">2.0</span></label>
+                                <input type="range" class="slider" min="0" max="10" step="0.1" value="2" id="c-slider">
+                                <p class="control-desc">The coefficient 'c' is the initial height above ground (c
+                                    meters).</p>
+                            </div>
+                            <div class="control-item">
+                                <label>Time after launch (seconds): <span class="slider-value"
+                                        id="time-value">0.0</span></label>
+                                <input type="range" class="slider" min="0" max="10" step="0.1" value="0"
+                                    id="time-slider">
+                                <p class="control-desc">Time since launch (seconds). Slide to explore or launch to
+                                    animate.</p>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="run-sim">▶ Launch Rocket</button>
+                            <button class="btn btn-secondary" id="reset-sim">↻ Reset</button>
+                        </div>
+
+                        <div class="rocket-container"
+                            style="position: relative; height: 400px; margin-top: 20px; background: linear-gradient(to top, #87ceeb, #f0f4ff); border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; border-bottom: 10px solid green;">
+                            <div id="rocket"
+                                style="font-size: 60px; position: absolute; bottom: 0; transition: bottom 0.1s ease;">🚀
+                            </div>
+                            <div id="flame"
+                                style="display: none; position: absolute; bottom: 0; left: calc(50% - 15px); width: 30px; height: 40px; background: linear-gradient(to bottom, orange, red); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); animation: flameAnim 0.3s infinite alternate; opacity: 0.8;">
+                            </div>
+                            <div id="rocket-bubble" class="rocket-bubble" style="display:none;">t: 0.0s • h: 0.00m</div>
+                        </div>
+
+                        <canvas id="heightChart" style="max-height: 300px; margin-top: 20px;"></canvas>
+
+                        <div class="results-panel" id="sim-results">
+                            <h3 style="margin-bottom: 16px; font-weight: 600;">Results</h3>
+                            <div class="result-item">
+                                <span class="result-label">Status:</span>
+                                <span class="result-value" id="status">Ready</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Calculated Height:</span>
+                                <span class="result-value" id="height">2.00 meters</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Velocity:</span>
+                                <span class="result-value" id="velocity">3.00 m/s</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Acceleration:</span>
+                                <span class="result-value" id="acceleration">10.00 m/s²</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Max Height (approx):</span>
+                                <span class="result-value" id="max-height">Calculating...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+
+                </div>
+
+                <!-- 5. Algorithm Breakdown -->
+                <div class="card">
+                    <h2 class="card-title">Algorithm Breakdown</h2>
+                    <div style="line-height: 1.8; margin-bottom: 16px;">
+                        <strong>Input:</strong> Get the time value, <code>t</code>.<br>
+                        <strong>Process:</strong>
+                        <ol style="margin-left: 24px; margin-top: 12px;">
+                            <li>Calculate the squared term: <code>a * t²</code>.</li>
+                            <li>Calculate the linear term: <code>b * t</code>.</li>
+                            <li>Add all parts together: <code>(a * t²) + (b * t) + c</code>.</li>
+                        </ol>
+                        <strong>Output:</strong> The final result is the height, <code>h(t)</code>.
+                    </div>
+                </div>
+
+                <!-- 6. Block Diagram / Process Flow -->
+                <div class="card">
+                    <h2 class="card-title">Block Diagram / Process Flow</h2>
+                    <div class="visual-container">
+                        <div class="visual-icon">📋</div>
+                        <p><strong>Flow chart showing:</strong></p>
+                        <p>[Input: Time t] → [Calculate: h(t) = a t² + b t + c] → [Output: Height h]</p>
+                        <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                            <div
+                                style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                Input Parameters<br><small>(time t)</small>
+                            </div>
+                            <div style="text-align: center; margin: 8px 0;">↓</div>
+                            <div
+                                style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                Calculate Height<br><small>(h(t) = a t² + b t + c)</small>
+                            </div>
+                            <div style="text-align: center; margin: 8px 0;">↓</div>
+                            <div
+                                style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                Output Results<br><small>(Height h)</small>
+                            </div>
+                        </div>
+                    </div>
+                     <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                </div>
+
+                <!-- 7–8. Python Code + Results Together -->
+                <div class="card">
+                    <h2 class="card-title">💻 Python Implementation & Results</h2>
+                    <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;">
+                    </div>
+                    <button id="run-python" style="
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        border: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        ▶ Run Python Code
+                    </button>
+                    <pre id="python-output" style="
+                        background: #0a192f;
+                        color: #00ffb0;
+                        padding: 12px;
+                        border-radius: 8px;
+                        font-family: monospace;
+                        white-space: pre-wrap;
+                        margin-top: 16px;
+                        min-height: 60px;">
+                        Output will appear here...
+                    </pre>
+                    <p style="margin-top: 24px; margin-bottom: 16px;">
+                        The output shows the rocket's initial height is <strong>2 meters</strong> (at t=0). As time
+                        increases, the height grows much faster because of the <strong>t²</strong> term. This tells us
+                        the rocket is accelerating upwards, not rising at a constant speed.
+                    </p>
+                    <div class="results-panel">
+                        <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                        <p style="line-height: 1.8;">
+                            The output shows the rocket's initial height is <strong>2 meters</strong> (at t=0). As time
+                            increases, the height grows much faster because of the <strong>t²</strong> term. This tells
+                            us the rocket is accelerating upwards, not rising at a constant speed.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CodeMirror Styles and Scripts -->
+                <link rel="stylesheet"
+                    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                <link rel="stylesheet"
+                    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                <script
+                    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+
+                <!-- 9. Think & Decide -->
+                <div class="card">
+                    <h2 class="card-title">🎯 Think & Decide</h2>
+                    <p style="margin-bottom: 16px;">
+                        <strong>Challenge Question:</strong> In the equation <code>h(t) = 5t² + 3t + 2</code>, what does
+                        the value <code>2</code> (the result when t=0) physically represent?
+                    </p>
+                    <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                        <button class="btn btn-secondary">A) The rocket's maximum speed</button>
+                        <button class="btn btn-secondary">B) The rocket's initial launch height</button>
+                        <button class="btn btn-secondary">C) The time it takes to launch</button>
+                    </div>
+                    <div id="think-answer"
+                        style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                        <strong>Answer:</strong> B) The rocket's initial launch height. When time <code>t</code> is 0,
+                        the rocket is at the very beginning of its launch, so <code>h(0)</code> gives its starting
+                        position off the ground.
+                    </div>
+                </div>
+            </div>
+
+            <div id="advanced-mode" style="display:none">
+                <!-- A1. Friendly Guide -->
+                <div class="card">
+                    <h2 class="card-title">Your Friendly Guide</h2>
+                    <p style="line-height: 1.8;">
+                        Think of a <strong>polynomial</strong> like a recipe. The equation
+                        <code>h(t) = 5t² + 3t + 2</code> is a recipe to find a rocket's height. The variable
+                        <code>t</code> is your main ingredient (time), and the numbers <code>5</code>, <code>3</code>,
+                        and <code>2</code> are instructions that tell you how to combine that ingredient in different
+                        ways (<code>t</code> squared, <code>t</code> by itself, and a fixed amount) to get your final
+                        dish: the height.
+                    </p>
+                    <div
+                        style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                        <strong>💡 Common Mistake:</strong> Forgetting the order of operations (PEMDAS/BODMAS). Always
+                        calculate the exponent (<code>t²</code>) first before multiplying by its coefficient
+                        (<code>5</code>).
+                    </div>
+                </div>
+
+                <!-- A2. Core Logic & Formula -->
+                <div class="card">
+                    <h2 class="card-title">Core Logic & Formula</h2>
+                    <p style="margin-bottom: 16px;">This problem uses a <strong>quadratic polynomial</strong>, which has
+                        the standard form:</p>
+                    <div class="formula-box" id="core-formula">f(x) = ax² + bx + c</div>
+                    <p style="margin-top: 16px; line-height: 1.8;">
+                        In our rocket equation <code>h(t) = 5t² + 3t + 2</code>:<br>
+                        • <code>a = 5</code>: This affects the steepness of the rocket's path. A larger <code>a</code>
+                        means faster acceleration.<br>
+                        • <code>b = 3</code>: This relates to the initial velocity.<br>
+                        • <code>c = 2</code>: This is the starting value when the variable is zero. For our rocket, it's
+                        the <strong>initial height</strong>.
+                    </p>
+                </div>
+
+                <!-- A3. Hints -->
+                <div class="card">
+                    <h2 class="card-title">💡 Helpful Hints</h2>
+                    <div class="hint-box">
+                        <div class="hint-content">
+                            <strong>Common Mistakes:</strong>
+                            <ul>
+                                <li>Forgetting the order of operations (PEMDAS/BODMAS). Always calculate the exponent
+                                    (<code>t²</code>) first.</li>
+                            </ul>
+                            <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                            <ul>
+                                <li>The sign of the <code>a</code> term is very important! Since <code>a=5</code> is
+                                    <strong>positive</strong>, the parabola opens upwards, meaning the rocket will fly
+                                    up forever in this model.</li>
+                                <li>If <code>a</code> were negative, it would model an object being thrown up and
+                                    falling back down, reaching a maximum height.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A4. Reflection Prompts -->
+                <div class="card">
+                    <h2 class="card-title">Reflection Space</h2>
+                    <p style="margin-bottom: 16px;">
+                        Take a moment to reflect. How would the rocket's flight path change if the equation were
+                        <code>h(t) = -5t² + 3t + 2</code>? What does the negative sign in front of the <code>t²</code>
+                        term imply in the real world?
+                    </p>
+                    <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                    <div style="margin-top: 16px;">
+                        <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                        <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                            Your reflection is processed anonymously for feedback only.
+                        </p>
+                    </div>
+                    <div id="ai-feedback" class="results-panel" style="display: none;">
+                        <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                        <p id="ai-feedback-content">Analyzing...</p>
+                    </div>
+                </div>
+
+                <!-- A5. Real-World Applications -->
+                <div class="card">
+                    <h2 class="card-title">📈 Real-World Applications</h2>
+                    <div class="real-world-grid">
+                        <div class="real-world-item">
+                            <div class="real-world-icon">💰</div>
+                            <h4>Economics</h4>
+                            <p>To model cost, revenue, and profit curves.</p>
+                        </div>
+                        <div class="real-world-item">
+                            <div class="real-world-icon">🏗️</div>
+                            <h4>Engineering</h4>
+                            <p>To design the curve of roads and roller coasters.</p>
+                        </div>
+                        <div class="real-world-item">
+                            <div class="real-world-icon">🎮</div>
+                            <h4>Computer Graphics</h4>
+                            <p>To create smooth curves and surfaces for 3D models and animations.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A6. Fun Facts -->
+                <div class="card">
+                    <div class="fun-fact-box">
+                        <h2 class="card-title">✨ Fun Physics Facts</h2>
+                        <div style="line-height: 1.8;">
+                            <p class="animated-fact" style="margin-bottom: 12px;">
+                                <strong>Did you know?</strong> The path of any object thrown near Earth's surface (like
+                                a ball), ignoring air resistance, is always a parabola described by a quadratic
+                                polynomial!
+                            </p>
+                            <p class="animated-fact" style="margin-bottom: 12px;">
+                                <strong>Trinomial:</strong> A "trinomial" is a specific type of polynomial with exactly
+                                three terms. Our rocket equation, <code>5t² + 3t + 2</code>, is a perfect example of a
+                                trinomial.
+                            </p>
+                            <p class="animated-fact">
+                                <strong>Degree:</strong> The <strong>degree</strong> of a polynomial is its highest
+                                exponent. Since the highest exponent in <code>h(t)</code> is 2, it is a 2nd-degree
+                                polynomial.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 Charge - Interactive and Fun Learning</p>
+    </footer>
+</div>
+
+<!-- Combined JS (enhanced for interactive rocket simulation with new animation ideas) -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- Theme Toggle ---
+        const themeToggleCard = document.getElementById('theme-toggle-card');
+        const themeIcon = document.getElementById('theme-icon');
+        const root = document.documentElement;
+
+        // Load saved theme from localStorage or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        root.setAttribute('data-theme', savedTheme);
+        themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        themeToggleCard.addEventListener('click', () => {
+            const currentTheme = root.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', newTheme);
+            themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // --- Slider elements and display nodes ---
+        const aSlider = document.getElementById('a-slider');
+        const bSlider = document.getElementById('b-slider');
+        const cSlider = document.getElementById('c-slider');
+        const timeSlider = document.getElementById('time-slider');
+        const aValue = document.getElementById('a-value');
+        const bValue = document.getElementById('b-value');
+        const cValue = document.getElementById('c-value');
+        const timeValue = document.getElementById('time-value');
+
+        // --- Result display elements ---
+        const statusEl = document.getElementById('status');
+        const heightEl = document.getElementById('height');
+        const velocityEl = document.getElementById('velocity');
+        const accelerationEl = document.getElementById('acceleration');
+        const maxHeightEl = document.getElementById('max-height');
+
+        // --- Buttons ---
+        const runBtn = document.getElementById('run-sim');
+        const resetBtn = document.getElementById('reset-sim');
+        let animId;
+        let isAnimating = false;
+
+        // --- Rocket elements ---
+        const rocketContainer = document.querySelector('.rocket-container');
+        const rocket = document.getElementById('rocket');
+        const flame = document.getElementById('flame');
+
+        // --- Chart setup ---
+        const ctx = document.getElementById('heightChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: 'Height over Time',
+                    data: [], // will be [{x,y}, ...]
+                    borderColor: 'rgb(0, 120, 255)',
+                    backgroundColor: 'rgba(0,120,255,0.08)',
+                    tension: 0.15,
+                    fill: true,
+                    pointRadius: 3,
+                    showLine: true
+                }, {
+                    label: 'Rocket position',
+                    data: [], // single point: {x: t, y: height}
+                    type: 'scatter',
+                    pointRadius: 6,
+                    backgroundColor: 'rgb(220,20,60)',
+                    borderColor: 'rgba(220,20,60,0.9)',
+                    showLine: false
+                }]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'nearest', intersect: false },
+                scales: {
+                    x: {
+                        type: 'linear',
+                        title: { display: true, text: 'Time (s)' },
+                        min: 0,
+                        max: 10
+                    },
+                    y: {
+                        title: { display: true, text: 'Height (m)' },
+                        min: 0
+                    }
+                }
+            }
+        });
+
+        // --- Dynamic elements ---
+        const scenarioFormula = document.getElementById('scenario-formula');
+        const coreFormula = document.getElementById('core-formula');
+
+        // --- Variables for coefficients and time ---
+        let a = 5, b = 3, c = 2, t = 0;
+
+        // --- Update displayed slider values ---
+        function updateSliderValues() {
+            aValue.textContent = a.toFixed(1);
+            bValue.textContent = b.toFixed(1);
+            cValue.textContent = c.toFixed(1);
+            timeValue.textContent = t.toFixed(1);
+        }
+
+        // --- Calculate physics values ---
+        function calculatePhysics(time) {
+            let height = a * time * time + b * time + c;
+            const velocity = 2 * a * time + b;
+            const acceleration = 2 * a;
+            let status = 'In Flight';
+            if (height < 0) {
+                height = 0;
+                status = 'Landed';
+            } else if (time === 0) {
+                status = 'Ready';
+            }
+            return { height, velocity, acceleration, status };
+        }
+
+        // --- Update displays, graph, rocket position, and formulas ---
+        function updateSimulation(animate = false) {
+            const { height, velocity, acceleration, status } = calculatePhysics(t);
+            statusEl.textContent = status;
+            heightEl.textContent = height.toFixed(2) + ' meters';
+            velocityEl.textContent = velocity.toFixed(2) + ' m/s';
+            accelerationEl.textContent = acceleration.toFixed(2) + ' m/s²';
+
+            // Update max height (if a < 0, vertex; else at t=10)
+            let maxH;
+            let tMax = 10;
+            if (a < 0) {
+                const tVertex = -b / (2 * a);
+                if (tVertex > 0 && tVertex < 10) tMax = tVertex;
+            }
+            maxH = calculatePhysics(tMax).height;
+            maxHeightEl.textContent = maxH.toFixed(2) + ' meters';
+
+            // Update formulas
+            const signB = b >= 0 ? '+' : '';
+            const signC = c >= 0 ? '+' : '';
+            const formulaStr = `h(t) = ${a.toFixed(1)}t² ${signB}${b.toFixed(1)}t ${signC}${c.toFixed(1)}`;
+            if (scenarioFormula) scenarioFormula.textContent = formulaStr;
+            if (coreFormula) coreFormula.textContent = formulaStr.replace(/t/g, 'x');
+
+            // Update graph: build numeric points [{x,y}, ...] up to current time t
+            const points = [];
+            const endTime = Math.max(0, t);
+            for (let time = 0; time <= endTime; time += 0.1) {
+                const tt = parseFloat(time.toFixed(1));
+                points.push({ x: tt, y: calculatePhysics(tt).height });
+            }
+            if (points.length === 0) points.push({ x: 0, y: calculatePhysics(0).height });
+            chart.data.datasets[0].data = points;
+            // red current-position dot: single scatter point at current time
+            chart.data.datasets[1].data = [{ x: parseFloat(t.toFixed(1)), y: height }];
+            // Use a smaller minimum y-axis cap so small heights aren't flattened
+            chart.options.scales.y.max = Math.max(1, Math.ceil(maxH * 1.1));
+            chart.update();
+
+            // --- Keep rocket straight and update height correctly ---
+            const containerHeight = rocketContainer.offsetHeight - 70; // Adjust for rocket size and ground
+            const scaledY = (height / Math.max(1, maxH)) * containerHeight;
+
+            // keep rocket upright (remove slant)
+            rocket.style.transform = 'rotate(-45deg)';
+
+            // apply smooth bottom transition
+            rocket.style.transition = animate ? 'bottom 0.1s ease' : 'none';
+            rocket.style.bottom = scaledY + 'px';
+
+            // update flame below rocket
+            flame.style.bottom = (scaledY - 40) + 'px';
+
+            // Update and position the rocket bubble (label)
+            const bubble = document.getElementById('rocket-bubble');
+            if (bubble) {
+                // Show bubble during animation or when time > 0
+                bubble.style.display = 'flex';
+                // Update text
+                bubble.textContent = `t: ${t.toFixed(1)}s • h: ${height.toFixed(2)}m`;
+
+                // Position bubble centered above rocket
+                const rocketRect = rocket.getBoundingClientRect();
+                const containerRect = rocketContainer.getBoundingClientRect();
+                // compute left in px relative to container (center of rocket)
+                let left = (rocketRect.left + rocketRect.width / 2) - containerRect.left;
+                // estimated top in px relative to container
+                let topPx = containerRect.height - scaledY - rocketRect.height - 12; // small offset
+
+                // Measure bubble size (use offsetWidth/Height)
+                const bubbleW = bubble.offsetWidth || 80;
+                const bubbleH = bubble.offsetHeight || 32;
+
+                // Clamp horizontal so bubble remains fully inside container
+                const halfW = bubbleW / 2;
+                left = Math.max(halfW + 6, Math.min(containerRect.width - halfW - 6, left));
+
+                // Clamp vertical so bubble does not go above container top or below
+                const minTop = 6; // minimal distance from top
+                const maxTop = containerRect.height - bubbleH - 6; // not below bottom
+                topPx = Math.max(minTop, Math.min(maxTop, topPx));
+
+                bubble.style.left = left + 'px';
+                bubble.style.top = topPx + 'px';
+
+                // Fade out the bubble when it reaches the top area (clamped)
+                if (topPx <= minTop + 2) {
+                    bubble.style.opacity = '0';
+                } else {
+                    bubble.style.opacity = '1';
+                }
+            }
+
+            // ensure chart updates correctly during animation
+            // --- FIX: Always rebuild full height curve (so blue line stays visible) ---
+            const pointsAnim = [];
+            const endTimeAnim = Math.max(0, t);
+            for (let time = 0; time <= endTimeAnim; time += 0.1) {
+                const tt = parseFloat(time.toFixed(1));
+                pointsAnim.push({ x: tt, y: calculatePhysics(tt).height });
+            }
+            if (pointsAnim.length === 0) pointsAnim.push({ x: 0, y: calculatePhysics(0).height });
+            chart.data.datasets[0].data = pointsAnim;
+            // keep red current-position updated during animation
+            chart.data.datasets[1].data = [{ x: parseFloat(t.toFixed(1)), y: height }];
+            chart.options.scales.y.max = Math.max(1, Math.ceil(maxH * 1.1));
+            chart.update();
+
+
+            // Update flame position
+            flame.style.bottom = (scaledY - 40) + 'px'; // Position below rocket
+        }
+
+        // --- Real-time updates on slider input ---
+        aSlider.addEventListener('input', () => {
+            a = parseFloat(aSlider.value);
+            updateSliderValues();
+            updateSimulation();
+        });
+        bSlider.addEventListener('input', () => {
+            b = parseFloat(bSlider.value);
+            updateSliderValues();
+            updateSimulation();
+        });
+        cSlider.addEventListener('input', () => {
+            c = parseFloat(cSlider.value);
+            updateSliderValues();
+            updateSimulation();
+        });
+        timeSlider.addEventListener('input', () => {
+            t = parseFloat(timeSlider.value);
+            updateSliderValues();
+            updateSimulation(true);
+        });
+
+        // --- Launch animation (animates time from 0 to 10 or to ground if a<0) ---
+        function launchRocket() {
+            if (isAnimating) {
+                stopAnimation();
+                return;
+            }
+            isAnimating = true;
+            runBtn.textContent = '⏸ Pause';
+            flame.style.display = 'block';
+            t = 0;
+            timeSlider.value = t;
+            updateSliderValues();
+            let startTime = null;
+            const animationSpeed = 0.5; // Speed factor (0.5x real time)
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = (timestamp - startTime) / 1000 * animationSpeed;
+                t = Math.min(elapsed, 10);
+                timeSlider.value = t;
+                updateSliderValues();
+                updateSimulation(true);
+
+                const { height } = calculatePhysics(t);
+                if (t < 10 && (a >= 0 || height > 0)) {
+                    animId = requestAnimationFrame(animate);
+                } else {
+                    stopAnimation();
+                }
+            }
+            animId = requestAnimationFrame(animate);
+        }
+
+        function stopAnimation() {
+            cancelAnimationFrame(animId);
+            isAnimating = false;
+            runBtn.textContent = '▶ Launch Rocket';
+            flame.style.display = 'none';
+        }
+
+        runBtn.addEventListener('click', launchRocket);
+
+        resetBtn.addEventListener('click', () => {
+            stopAnimation();
+            a = 5; b = 3; c = 2; t = 0;
+            aSlider.value = a; bSlider.value = b; cSlider.value = c; timeSlider.value = t;
+            updateSliderValues();
+            updateSimulation();
+        });
+
+        // Initial update
+        updateSliderValues();
+        updateSimulation();
+
+        // --- Mode buttons ---
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const basicModeDiv = document.getElementById('basic-mode');
+        const advancedModeDiv = document.getElementById('advanced-mode');
+
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (btn.dataset.mode === 'basic') {
+                    basicModeDiv.style.display = 'block';
+                    advancedModeDiv.style.display = 'none';
+                } else {
+                    basicModeDiv.style.display = 'none';
+                    advancedModeDiv.style.display = 'block';
+                }
+            });
+        });
+
+        // --- Fun facts fade loop animation ---
+        const funFacts = document.querySelectorAll('.animated-fact');
+        let currentIndex = 0;
+        const fadeTime = 600;
+        const displayTime = 7000;
+
+        funFacts.forEach(fact => {
+            fact.style.opacity = '0';
+            fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+            fact.style.display = 'none';
+        });
+
+        function cycleFacts() {
+            funFacts.forEach(f => {
+                f.style.opacity = '0';
+                f.style.display = 'none';
+            });
+
+            const current = funFacts[currentIndex];
+            current.style.display = 'block';
+            setTimeout(() => current.style.opacity = '1', 50);
+
+            setTimeout(() => {
+                current.style.opacity = '0';
+                setTimeout(() => {
+                    current.style.display = 'none';
+                    currentIndex = (currentIndex + 1) % funFacts.length;
+                    cycleFacts();
+                }, fadeTime);
+            }, displayTime);
+        }
+
+        if (funFacts.length > 0) cycleFacts();
+
+        // --- Think & Decide interactive answers ---
+        const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+        const answerDiv = document.getElementById('think-answer');
+        const correctAnswerText = 'B) The rocket\'s initial launch height';
+
+        thinkButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                thinkButtons.forEach(b => b.disabled = true);
+                const btnText = btn.textContent.trim();
+                const correctLetter = correctAnswerText.charAt(0);
+                const selectedLetter = btnText.charAt(0);
+                if (selectedLetter === correctLetter) {
+                    btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                    btn.style.color = 'white';
+                    btn.textContent = '✔ ' + btnText;
+                } else {
+                    btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+                    btn.style.color = 'white';
+                    btn.textContent = '✖ ' + btnText;
+                    thinkButtons.forEach(b => {
+                        if (b.textContent.trim().charAt(0) === correctLetter) {
+                            b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                            b.style.color = 'white';
+                            b.textContent = '✔ ' + b.textContent.trim();
+                        }
+                    });
+                }
+                answerDiv.style.display = 'block';
+            });
+        });
+
+        // --- CodeMirror Editor for Python ---
+        const editorElement = document.getElementById("python-editor");
+        if (editorElement) {
+            const editor = CodeMirror(editorElement, {
+                value: `def rocket_height(t, a=5, b=3, c=2):
+    """Calculates height based on the polynomial."""
+    return a * t**2 + b * t + c
+
+# Calculate and print for t = 0, 1, 2, 3
+for time in range(4):
+    height = rocket_height(time)
+    print(f"At t = {time}s: Height = {height} meters")`,
+                mode: "python",
+                theme: "dracula",
+                lineNumbers: true,
+                tabSize: 4,
+                indentUnit: 4,
+            });
+
+            const runBtn = document.getElementById("run-python");
+            const outputBox = document.getElementById("python-output");
+
+            runBtn.addEventListener("click", async () => {
+                const code = editor.getValue().trim();
+                outputBox.textContent = "⏳ Running your Python code...";
+                outputBox.style.color = "#00ffb0";
+
+                try {
+                    const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            language: "python",
+                            version: "3.10.0",
+                            files: [{ content: code }]
+                        })
+                    });
+                    const data = await response.json();
+
+                    let outputText = "";
+                    if (data.run) {
+                        const stdout = data.run.stdout?.trim();
+                        const stderr = data.run.stderr?.trim();
+
+                        if (stderr) {
+                            outputText += "❌ Error:\n" + stderr + "\n\n";
+                        }
+                        if (stdout) {
+                            outputText += "✅ Output:\n" + stdout;
+                        }
+
+                        if (!stdout && !stderr) {
+                            outputText = "⚠️ No output or errors returned.";
+                        }
+                    } else {
+                        outputText = "⚠️ Unexpected API response.";
+                    }
+
+                    outputBox.textContent = outputText.trim();
+                    if (outputText.includes("Error") || outputText.includes("Traceback")) {
+                        outputBox.style.color = "#ff6b6b";
+                    } else {
+                        outputBox.style.color = "#00ffb0";
+                    }
+                } catch (err) {
+                    outputBox.textContent = "❌ Error running code: " + err.message;
+                    outputBox.style.color = "#ff6b6b";
+                }
+            });
+        }
+
+        // --- AI Reflection Feedback ---
+        const reviewButton = document.getElementById('review-reflection');
+        const reflectionArea = document.querySelector('.reflection-area');
+        const feedbackDiv = document.getElementById('ai-feedback');
+        const feedbackContent = document.getElementById('ai-feedback-content');
+
+        reviewButton.addEventListener('click', async () => {
+            const reflectionText = reflectionArea.value.trim();
+
+            if (!reflectionText) {
+                feedbackDiv.style.display = 'block';
+                feedbackContent.textContent = 'Write your thoughts first for AI review!';
+                feedbackContent.style.color = '#ff6b6b';
+                return;
+            }
+
+            feedbackDiv.style.display = 'block';
+            feedbackContent.textContent = 'Analyzing...';
+
+            try {
+                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer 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",
+                        "X-Title": "Physics Reflection Tool",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek/deepseek-chat-v3.1:free",
+                        messages: [
+                            {
+                                role: "system",
+                                content: "You are a physics tutor. Review a student’s explanation of polynomial evaluation for rocket height for clarity and accuracy (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+                            },
+                            {
+                                role: "user",
+                                content: `Student explanation: "${reflectionText}"`
+                            }
+                        ],
+                        max_tokens: 150
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0]?.message?.content) {
+                    let htmlContent = data.choices[0].message.content.trim();
+                    htmlContent = htmlContent
+                        .replace(/<\｜.*?\｜>/g, '')
+                        .replace(/\\n/g, '')
+                        .trim();
+                    feedbackContent.innerHTML = htmlContent;
+                    feedbackContent.style.color = '#3b82f6';
+                } else {
+                    feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+                    feedbackContent.style.color = '#f08a5d';
+                }
+            } catch (err) {
+                feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+                feedbackContent.style.color = '#ff6b6b';
+            }
+        });
+    });
+</script>

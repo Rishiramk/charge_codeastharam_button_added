@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ropeway Ride - Interactive Physics Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --color-error: #ff5656;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .control-item input[type="range"] {
+            width: 100%;
+            max-width: 500px;
+            cursor: pointer;
+        }
+
+        .control-item span {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-left: 8px;
+        }
+
+        .ropeway-animation {
+            width: 100%;
+            /* increased to comfortably fit wider desktop viewports (900–1000px) */
+            max-width: 960px;
+            /* taller so content (narration / ruler) scales nicely */
+            height: 320px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            margin: 24px auto;
+            position: relative;
+            /* allow narration and labels to be visible beyond the box edges */
+            overflow: visible;
+            background: var(--color-card);
+        }
+
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, #8b4513, #d2b48c);
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+        }
+
+        .cable {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            width: 2px;
+            height: 80%;
+            background: #4a5568;
+        }
+
+        .cable-car {
+            position: absolute;
+            left: 45%;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            border-radius: 8px;
+            transition: top 0.1s ease;
+        }
+
+        .narration {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 10px;
+            background: rgba(11,37,69,0.9);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease, top 0.1s ease;
+            white-space: nowrap;
+        }
+
+        /* Height indicator (vertical progress ruler) */
+        .height-line {
+            position: absolute;
+            right: 12px;
+            top: 8px;
+            bottom: 8px;
+            /* make the ruler grow proportionally with the animation area while keeping legible labels */
+            width: clamp(120px, 12%, 220px); /* min 120px, grows with container, max 220px */
+            background: rgba(255,255,255,0.95);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            display: flex;
+            align-items: stretch;
+            padding: 6px 8px;
+            box-shadow: 0 8px 20px rgba(2,6,23,0.06);
+            overflow: visible;
+        }
+
+        .height-progress {
+            display: none; /* hide the previous green progress bar - scale-only view requested */
+        }
+
+        .height-label {
+            position: absolute;
+            left: calc(100% + 8px);
+            transform: translateX(0);
+            font-size: 0.75rem;
+            color: var(--color-text);
+            background: rgba(255,255,255,0.9);
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            white-space: nowrap;
+        }
+
+        .height-label.top {
+            top: 12%;
+        }
+
+        .height-label.bottom {
+            bottom: 12%;
+        }
+
+        /* Height scale ticks (ruler) */
+        .height-track {
+            position: relative;
+            width: 12px;
+            margin-right: 10px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, rgba(11,37,69,0.03), rgba(11,37,69,0.01));
+            display: block;
+            flex: 0 0 12px;
+        }
+
+        .height-indicator {
+            position: absolute;
+            left: 0;
+            bottom: 6px;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #00e676, #00c853);
+            border-radius: 6px;
+            box-shadow: 0 6px 14px rgba(0,200,83,0.12);
+            transition: height 0.08s linear;
+            z-index: 6;
+        }
+
+        .height-labels {
+            position: relative;
+            flex: 1 1 auto;
+            padding-right: 6px;
+            display: block;
+        }
+
+        .height-scale {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 6px;
+            bottom: 6px;
+            pointer-events: none;
+        }
+
+        .height-scale .tick {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            display: block;
+        }
+
+        .height-scale .tick-mark {
+            position: absolute;
+            left: 0;
+            width: 12px;
+            height: 2px;
+            background: rgba(11,37,69,0.6);
+            border-radius: 2px;
+        }
+
+        .height-scale .tick-label {
+            position: absolute;
+            right: 0;
+            transform: translateY(-50%);
+            font-size: 0.72rem;
+            color: var(--color-text);
+            background: rgba(255,255,255,0.95);
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            white-space: nowrap;
+        }
+
+        /* Vertical green indicator line showing current height */
+        .height-indicator {
+            position: absolute;
+            right: 36px; /* position inside the ruler so labels are visible to the right */
+            bottom: 6px;
+            width: 6px;
+            height: 0%;
+            background: linear-gradient(180deg, #00e676, #00c853);
+            border-radius: 6px;
+            box-shadow: 0 6px 14px rgba(0,200,83,0.12);
+            transition: height 0.08s linear;
+            z-index: 6;
+        }
+
+        .power-meter {
+            width: 260px;
+            /* increase height so the semicircular arc is comfortably contained inside the card */
+            height: 200px;
+            /* increase bottom margin so the gauge (arc/needle) doesn't overlap controls below */
+            margin: 18px auto 64px;
+            position: relative;
+            padding: 12px 12px 18px 12px; /* give the arc some breathing room inside the card */
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+            border: 2px solid var(--color-border);
+            border-radius: 18px;
+            overflow: visible;
+        }
+
+        .meter-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #00c853, #ffa726, #ff3d00);
+            opacity: 0.2;
+        }
+
+        .needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            height: 50%;
+            background: #0b2545;
+            transform-origin: bottom;
+            transition: transform 0.5s ease;
+        }
+
+        /* Gauge center value */
+        .gauge-center {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .power-value {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--color-text);
+            background: linear-gradient(90deg, rgba(0,200,83,0.06), rgba(0,212,255,0.06));
+            padding: 6px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            min-width: 72px;
+        }
+
+        /* SVG gauge styling helpers */
+        #power-gauge .gauge-arc {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+        }
+
+        /* allow labels near the svg edges to be visible */
+        #power-gauge {
+            overflow: visible;
+        }
+
+        #power-gauge .gauge-tick {
+            stroke: rgba(11,37,69,0.7);
+            stroke-width: 2;
+        }
+
+        #power-gauge .gauge-label {
+            font-size: 12px;
+            fill: var(--color-text);
+            font-weight: 600;
+        }
+
+        #power-gauge .gauge-needle {
+            stroke: #0b2545;
+            stroke-width: 3;
+            stroke-linecap: round;
+            transform-origin: 150px 120px; /* default center, will match JS cx/cy */
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .result-message {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .visual-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .force-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .force-arrow {
+            width: 20px;
+            height: 40px;
+            background: #ff6b6b;
+            position: relative;
+        }
+
+        .force-arrow.up::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid #ff6b6b;
+        }
+
+        .force-arrow.down::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #ff6b6b;
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+
+            .control-item input[type="range"] {
+                max-width: 100%;
+            }
+
+            .ropeway-animation {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🚠 Ropeway Ride</h1>
+                    <p class="card-subtitle">Calculate the work done and power required to lift an object against gravity.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the physics concepts of <strong>work</strong> and <strong>power</strong>.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Apply the formulas for work done against gravity (<code>W = mgh</code>) and power (<code>P = W/t</code>).</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Use Python to model a real-world physics problem involving energy and time.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            Roshni is visiting a hill station and takes a ropeway ride to a mountaintop. The cable car, carrying her, has a total mass of 300 kg and is lifted vertically by 200 meters in 5 minutes. Roshni is curious about the physics involved. Your mission is to help her calculate the total <strong>work</strong> done by the ropeway's motor and the <strong>power</strong> it consumed to lift the car. This project relates to concepts from Grade 11 Physics, Chapter 5: Work, Energy, and Power.
+                            <p style="margin-top: 16px;"><strong>Given Parameters:</strong></p>
+                            <ul style="margin-left: 24px;">
+                                <li><strong>Mass (m):</strong> 300 kg</li>
+                                <li><strong>Height (h):</strong> 200 m</li>
+                                <li><strong>Time (t):</strong> 5 minutes</li>
+                                <li><strong>Gravity (g):</strong> 9.8 m/s²</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">🚡</div>
+                            <p>A simple physics diagram would show the cable car with two main forces acting on it: a downward force due to gravity (<code>F_g = mg</code>) and an upward lifting force from the cable (<code>F_lift</code>). To lift the car at a constant speed, the lifting force must be equal and opposite to the force of gravity. The work is done by this lifting force over the vertical displacement <code>h</code>.</p>
+                            <div class="visual-diagram">
+                                <div class="force-diagram">
+                                    <div class="force-arrow up"></div>
+                                    <span>F_lift = mg (upward)</span>
+                                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ff8e53); border-radius: 8px;"></div>
+                                    <span>Cable Car (m = 300 kg)</span>
+                                    <div class="force-arrow down"></div>
+                                    <span>F_g = mg (downward)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 4. Simulation Area -->
+                    <div class="card">
+                        <h2 class="card-title">Interactive Simulation</h2>
+                        <div class="simulation-panel">
+                            <div class="controls-group">
+                                <div class="control-item">
+                                    <label>Mass (kg): <span id="mass-value">300</span></label>
+                                    <input type="range" id="mass-slider" min="100" max="500" value="300">
+                                </div>
+                                <div class="control-item">
+                                    <label>Height (m): <span id="height-value">200</span></label>
+                                    <input type="range" id="height-slider" min="50" max="300" value="200">
+                                </div>
+                                <div class="control-item">
+                                    <label>Time (minutes): <span id="time-value">5</span></label>
+                                    <input type="range" id="time-slider" min="1" max="10" value="5" step="0.5">
+                                </div>
+                            </div>
+                            <div class="ropeway-animation" id="ropeway-animation">
+                                <div class="mountain"></div>
+                                <div class="cable"></div>
+                                <div class="cable-car" id="cable-car"></div>
+                                <!-- Narration shown beneath the cable car during the animation -->
+                                <div class="narration" id="narration" aria-live="polite"></div>
+
+                                <!-- Vertical height indicator (ruler-like progress) -->
+                                <div class="height-line" id="height-line" aria-hidden="false">
+                                    <!-- left: track with green indicator -->
+                                    <div class="height-track" id="height-track">
+                                        <div class="height-indicator" id="height-indicator" aria-hidden="false"></div>
+                                    </div>
+                                    <!-- right: labels column -->
+                                    <div class="height-labels">
+                                        <div class="height-scale" id="height-scale" aria-hidden="false"></div>
+                                    </div>
+                                </div>
+                                <!-- external top/bottom labels removed to keep ruler numbers inside the card -->
+                            </div>
+                            <div class="power-meter" id="power-meter">
+                                <!-- SVG gauge will be injected here -->
+                                <svg id="power-gauge" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid meet" style="width:240px;height:160px;display:block;margin:0 auto;"></svg>
+                                <div class="gauge-center">
+                                    <div id="power-value" class="power-value">0 W</div>
+                                </div>
+                                <div style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 0.8rem;">Power (W)</div>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-primary" id="start-ride">🚠 Start Ride</button>
+                                <button class="btn btn-secondary" id="reset-btn">↻ Reset</button>
+                            </div>
+                            <div class="results-panel" id="sim-results">
+                                <h3 style="margin-bottom: 16px; font-weight: 600;">Result</h3>
+                                <p class="result-message" id="result-message">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                            <strong>Input:</strong> Define the constants: mass, height, time in minutes, and acceleration due to gravity (g).<br>
+                            <strong>Process Step 1:</strong> Convert the time from minutes to seconds, as the standard unit for power (Watt) is Joules per second.<br>
+                            <strong>Process Step 2:</strong> Calculate the work done against gravity using the formula <code>Work = mass * g * height</code>.<br>
+                            <strong>Process Step 3:</strong> Calculate the power required using the formula <code>Power = Work Done / Time in seconds</code>.<br>
+                            <strong>Output:</strong> Print the final calculated work (in Joules) and power (in Watts).
+                        </div>
+                    </div>
+                    
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: Mass, Height, Time] → [Convert Time to Seconds] → [Calculate Work] → [Calculate Power] → [Output: Work & Power]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input<br><small>(Mass, Height, Time)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Process<br><small>(Convert Time & Calculate)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output<br><small>(Work & Power)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+                    
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;"></div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The motor must do <strong>588,000 Joules</strong> of work to lift the car. This value represents the total energy transferred to the car to increase its gravitational potential energy. The <strong>power</strong> of <strong>1,960 Watts</strong> (or 1.96 kW) tells us the <i>rate</i> at which this energy is transferred. This power level, roughly equivalent to running two microwave ovens simultaneously, must be maintained by the motor for the entire 5-minute duration of the ride.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The motor must do <strong>588,000 Joules</strong> of work to lift the car. This value represents the total energy transferred to the car to increase its gravitational potential energy. The <strong>power</strong> of <strong>1,960 Watts</strong> (or 1.96 kW) tells us the <i>rate</i> at which this energy is transferred. This power level, roughly equivalent to running two microwave ovens simultaneously, must be maintained by the motor for the entire 5-minute duration of the ride.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+                    
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> What would happen to the required power if the ride was twice as fast, lifting the car to the same height in half the time?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) The power would be halved.</button>
+                            <button class="btn btn-secondary">B) The power would stay the same.</button>
+                            <button class="btn btn-secondary">C) The power would be doubled.</button>
+                        </div>
+                        <div id="think-answer" style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> C) The power would be doubled. Work done (<code>mgh</code>) remains the same because the mass and height are unchanged. However, since power is work divided by time, doing the same work in half the time requires twice the power.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of <strong>work</strong> and <strong>power</strong> like filling a bucket with water. <strong>Work</strong> is the <code>total amount of water</code> you need to put in the bucket. It's a fixed amount to get the job done (e.g., 10 liters). <strong>Power</strong> is <code>how fast you turn the tap</code>. You can fill the bucket slowly with a trickle (low power) or quickly with a full blast (high power). You still put in 10 liters of water (the same work), but the high-power option gets the job done much faster.
+                        </p>
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> Forgetting to convert units. The most common error is failing to convert time from minutes to seconds before calculating power. The standard unit for power, the Watt, is defined as one Joule <i>per second</i>.
+                        </div>
+                    </div>
+                    
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">This program is based on two fundamental definitions in classical mechanics:</p>
+                        <div class="formula-box">W = mgh<br>P = W/t</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>Work Done Against Gravity:</strong> The work (W) done to lift an object of mass (m) to a vertical height (h) against a gravitational field (g) is equal to the change in its gravitational potential energy.<br>
+                            <strong>Power:</strong> Power (P) is the rate at which work is done or energy is transferred. It is calculated by dividing the work done by the time (t) taken.
+                        </p>
+                    </div>
+                    
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>Forgetting to convert units. The most common error is failing to convert time from minutes to seconds before calculating power. The standard unit for power, the Watt, is defined as one Joule <i>per second</i>.</li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>The calculated power (1960 W) is the <i>output</i> power of the motor. Real-world motors are not 100% efficient; some energy is always lost as heat. If a motor were 80% efficient, its <i>input</i> power (the electrical power it draws from the grid) would need to be higher: <code>Power_input = Power_output / Efficiency = 1960 / 0.8 = 2450 W</code>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            The problem states the car moves at a constant speed. This means its kinetic energy is not changing. If the motor did more work than just <code>mgh</code>, what would happen to the car during its journey?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🏗️</div>
+                                <h4>Mechanical Engineering</h4>
+                                <p>Designing elevators, cranes, and conveyor belts, where motors must be sized to handle the required power output.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🚗</div>
+                                <h4>Automotive Industry</h4>
+                                <p>The power of a car's engine (measured in horsepower or kilowatts) determines how quickly it can accelerate.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">💧</div>
+                                <h4>Civil Engineering</h4>
+                                <p>Calculating the power needed for pumps to move water to the top of a water tower or through a city's plumbing system.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🏃</div>
+                                <h4>Biology & Fitness</h4>
+                                <p>Estimating the energy (work) burned in calories and the power output of an athlete during exercise.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Joule:</strong> One <strong>Joule</strong> is roughly the amount of energy needed to lift a small apple (about 100g) one meter straight up.
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Horsepower:</strong> One horsepower is approximately 746 Watts. The ropeway motor in our problem has a power of about 2.6 horsepower.
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>Historical Note:</strong> The term "work" was first introduced in its scientific sense by the French mathematician Gaspard-Gustave Coriolis in the 1820s.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Theme Toggle ---
+            const themeToggleCard = document.getElementById('theme-toggle-card');
+            const themeIcon = document.getElementById('theme-icon');
+            const root = document.documentElement;
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            root.setAttribute('data-theme', savedTheme);
+            themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            themeToggleCard.addEventListener('click', () => {
+                const currentTheme = root.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', newTheme);
+                themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // --- DOM elements ---
+            const massSlider = document.getElementById('mass-slider');
+            const heightSlider = document.getElementById('height-slider');
+            const timeSlider = document.getElementById('time-slider');
+            const massValue = document.getElementById('mass-value');
+            const heightValue = document.getElementById('height-value');
+            const timeValue = document.getElementById('time-value');
+            const startRideBtn = document.getElementById('start-ride');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultMessage = document.getElementById('result-message');
+            const cableCar = document.getElementById('cable-car');
+            const gaugeSvg = document.getElementById('power-gauge');
+            const gaugeNeedleId = 'gauge-needle';
+            const gaugeNeedle = null; // will be created when rendering the gauge
+            const powerValueEl = document.getElementById('power-value');
+            const GAUGE_MAX_POWER = 2500; // for labeling and needle scaling
+            const heightProgress = document.getElementById('height-progress');
+            const heightScale = document.getElementById('height-scale');
+            const heightIndicator = document.getElementById('height-indicator');
+            const heightLabelTop = document.getElementById('height-label-top');
+            const heightLabelBottom = document.getElementById('height-label-bottom');
+
+            // --- Simulation State ---
+            let mass = parseFloat(massSlider.value);
+            let height = parseFloat(heightSlider.value);
+            let timeMin = parseFloat(timeSlider.value);
+            let isAnimating = false;
+            const g = 9.8; // Gravity in m/s²
+
+            // --- Update Slider Values ---
+            function updateSliderValues() {
+                massValue.textContent = massSlider.value;
+                heightValue.textContent = heightSlider.value;
+                timeValue.textContent = timeSlider.value;
+                mass = parseFloat(massSlider.value);
+                height = parseFloat(heightSlider.value);
+                timeMin = parseFloat(timeSlider.value);
+                // update top label for the height ruler and reset its fill
+                if (heightLabelTop) heightLabelTop.textContent = `${heightSlider.value} m`;
+                if (heightProgress) heightProgress.style.height = '0%';
+                if (heightIndicator) heightIndicator.style.height = '0%';
+                // regenerate scale ticks based on new max height
+                if (heightScale) renderHeightScale(parseFloat(heightSlider.value));
+                updateSimulation(false);
+            }
+
+            massSlider.addEventListener('input', updateSliderValues);
+            heightSlider.addEventListener('input', updateSliderValues);
+            timeSlider.addEventListener('input', updateSliderValues);
+
+            // --- Calculate Work and Power ---
+            function calculateWorkAndPower() {
+                const timeSec = timeMin * 60;
+                const work = mass * g * height;
+                const power = work / timeSec;
+                return { work, power, timeSec };
+            }
+
+            // --- Update Simulation ---
+            function updateSimulation(animate = false) {
+                const { work, power, timeSec } = calculateWorkAndPower();
+                resultMessage.textContent = `Work Done: ${work.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Joules | Power: ${power.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Watts`;
+                resultMessage.style.color = '#00c853';
+
+                if (!animate) {
+                    cableCar.style.top = '80%';
+                    // reset gauge to zero when not animating
+                    updateGauge(0);
+                    const narr = document.getElementById('narration');
+                    if (narr) {
+                        narr.style.opacity = 0;
+                        narr.textContent = '';
+                    }
+                    // clear height bar when not animating
+                    if (heightProgress) heightProgress.style.height = '0%';
+                    return;
+                }
+
+                // Animation
+                isAnimating = true;
+                startRideBtn.disabled = true;
+                let startTime = null;
+                const narrationEl = document.getElementById('narration');
+                const startPct = 80; // starting top percent
+                const endPct = 10;   // ending top percent
+                const maxDisplayPower = 5000; // used to scale needle rotation
+
+                function step(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    const elapsed = (timestamp - startTime) / 1000; // seconds
+                    const progress = Math.min(elapsed / timeSec, 1);
+                    const position = startPct - progress * (startPct - endPct);
+
+                    // Move cable car
+                    cableCar.style.top = `${position}%`;
+
+                    // Update narration (position slightly below car)
+                    if (narrationEl) {
+                        narrationEl.style.top = `${position + 8}%`;
+                        narrationEl.style.opacity = 1;
+                        if (progress < 0.25) {
+                            narrationEl.textContent = 'Starts lifting…';
+                        } else if (progress < 0.75) {
+                            narrationEl.textContent = 'Gaining height — work is being done!';
+                        } else if (progress < 1) {
+                            narrationEl.textContent = 'Almost there! Energy transfer nearly complete.';
+                        } else {
+                            narrationEl.textContent = 'Ride complete.';
+                        }
+                    }
+
+                    // Update height progress bar (fill from bottom to top)
+                    if (heightProgress) {
+                        const pct = Math.max(0, Math.min(1, progress));
+                        heightProgress.style.height = `${pct * 100}%`;
+                    }
+                    // update vertical green indicator height
+                    if (heightIndicator) {
+                        const pct = Math.max(0, Math.min(1, progress));
+                        heightIndicator.style.height = `${pct * 100}%`;
+                    }
+
+                        // Update semicircular gauge needle and numeric display
+                        updateGauge(power);
+
+                    // Update real-time numeric display (work done so far and constant power)
+                    resultMessage.textContent = `Work Done: ${(work * progress).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Joules | Power: ${power.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Watts`;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        // Finalize
+                        cableCar.style.top = `${endPct}%`;
+                        // update final gauge position/value
+                        updateGauge(power);
+                        resultMessage.textContent = `Work Done: ${work.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Joules | Power: ${power.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Watts`;
+                        isAnimating = false;
+                        startRideBtn.disabled = false;
+                                // fade narration after a short delay
+                                if (narrationEl) setTimeout(() => { narrationEl.style.opacity = 0; }, 1600);
+                                // keep final indicator fill at 100%
+                                if (heightProgress) heightProgress.style.height = '100%';
+                                if (heightIndicator) heightIndicator.style.height = '100%';
+                                // update gauge final needle/value
+                                updateGauge(power);
+                    }
+                }
+
+                requestAnimationFrame(step);
+            }
+
+            // --- Gauge render & update functions ---
+            function polarToCartesian(cx, cy, r, angleDeg) {
+                const a = (angleDeg - 90) * Math.PI / 180.0;
+                return { x: cx + (r * Math.cos(a)), y: cy + (r * Math.sin(a)) };
+            }
+
+            function describeArc(cx, cy, r, startAngle, endAngle) {
+                const start = polarToCartesian(cx, cy, r, endAngle);
+                const end = polarToCartesian(cx, cy, r, startAngle);
+                const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+                const d = [`M ${start.x} ${start.y}`, `A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x} ${end.y}`].join(' ');
+                return d;
+            }
+
+            function renderGauge(maxPower = GAUGE_MAX_POWER) {
+                if (!gaugeSvg) return;
+                // clear
+                gaugeSvg.innerHTML = '';
+                const w = 300, h = 160;
+                const cx = w / 2, cy = h - 20, r = Math.min(w / 2 - 20, h - 30);
+
+                // defs: gradient
+                const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                const grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+                grad.setAttribute('id', 'gaugeGrad');
+                grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%'); grad.setAttribute('x2', '100%'); grad.setAttribute('y2', '0%');
+                const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop'); stop1.setAttribute('offset', '0%'); stop1.setAttribute('stop-color', '#00c853');
+                const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop'); stop2.setAttribute('offset', '100%'); stop2.setAttribute('stop-color', '#00e676');
+                grad.appendChild(stop1); grad.appendChild(stop2);
+                defs.appendChild(grad);
+                gaugeSvg.appendChild(defs);
+
+                // arc path background
+                const arcBg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                arcBg.setAttribute('d', describeArc(cx, cy, r, -120, 120));
+                arcBg.setAttribute('class', 'gauge-arc');
+                arcBg.setAttribute('stroke', 'rgba(11,37,69,0.06)');
+                gaugeSvg.appendChild(arcBg);
+
+                // colored arc (gradient stroke)
+                const arcColor = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                arcColor.setAttribute('d', describeArc(cx, cy, r, -120, 120));
+                arcColor.setAttribute('class', 'gauge-arc');
+                arcColor.setAttribute('stroke', 'url(#gaugeGrad)');
+                gaugeSvg.appendChild(arcColor);
+
+                // ticks and labels: static values 0..maxPower step 500
+                const step = 500;
+                for (let v = 0; v <= maxPower; v += step) {
+                    const pct = v / maxPower;
+                    const angle = -120 + pct * 240;
+                    const outer = polarToCartesian(cx, cy, r, angle);
+                    const inner = polarToCartesian(cx, cy, r - 12, angle);
+
+                    const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    tick.setAttribute('x1', inner.x); tick.setAttribute('y1', inner.y);
+                    tick.setAttribute('x2', outer.x); tick.setAttribute('y2', outer.y);
+                    tick.setAttribute('class', 'gauge-tick');
+                    gaugeSvg.appendChild(tick);
+
+                    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    const labelPos = polarToCartesian(cx, cy, r + 18, angle);
+                    txt.setAttribute('x', labelPos.x);
+                    txt.setAttribute('y', labelPos.y + 4);
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.setAttribute('class', 'gauge-label');
+                    txt.textContent = `${v}`;
+                    gaugeSvg.appendChild(txt);
+                }
+
+                // needle - from center to near arc
+                const needle = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                needle.setAttribute('id', 'gauge-needle');
+                needle.setAttribute('x1', cx); needle.setAttribute('y1', cy);
+                const tip = polarToCartesian(cx, cy, r - 20, -120); // initial at min angle
+                needle.setAttribute('x2', tip.x); needle.setAttribute('y2', tip.y);
+                needle.setAttribute('class', 'gauge-needle');
+                gaugeSvg.appendChild(needle);
+
+                // small center circle
+                const hub = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                hub.setAttribute('cx', cx); hub.setAttribute('cy', cy);
+                hub.setAttribute('r', 4);
+                hub.setAttribute('fill', '#0b2545');
+                gaugeSvg.appendChild(hub);
+            }
+
+            function updateGauge(power) {
+                const svg = document.getElementById('power-gauge');
+                if (!svg) return;
+                const max = GAUGE_MAX_POWER;
+                const clamped = Math.max(0, Math.min(max, power));
+                const pct = clamped / max;
+                const angle = -120 + pct * 240;
+                const cx = 150, cy = 140, r = 100;
+                const needle = document.getElementById('gauge-needle');
+                if (needle) {
+                    const tip = polarToCartesian(cx, cy, r - 20, angle);
+                    needle.setAttribute('x2', tip.x);
+                    needle.setAttribute('y2', tip.y);
+                }
+                if (powerValueEl) {
+                    powerValueEl.textContent = `${Math.round(power)} W`;
+                }
+            }
+
+            // render gauge initially
+            renderGauge(GAUGE_MAX_POWER);
+
+            // --- Render dynamic height ruler scale ---
+            function renderHeightScale(maxHeight) {
+                if (!heightScale) return;
+                heightScale.innerHTML = '';
+                // Choose a sensible number of ticks based on maxHeight magnitude
+                // adapt ticks: use 5 major ticks by default, but choose nicer step values
+                const desiredTicks = 5;
+                // round step to a human-friendly number (10, 20, 25, 50, 100)
+                const roughStep = maxHeight / (desiredTicks - 1);
+                const step = (function niceStep(n) {
+                    const scales = [1,2,5,10,20,25,50,100,200,250,500,1000];
+                    const pow = Math.pow(10, Math.floor(Math.log10(n)));
+                    for (let s of scales) {
+                        const candidate = s * pow/Math.pow(10, Math.floor(Math.log10(pow)));
+                        if (candidate >= n) return candidate;
+                    }
+                    return Math.round(n);
+                })(roughStep);
+
+                // compute tick values starting at 0 until >= maxHeight
+                const values = [];
+                for (let v = 0; v <= maxHeight; v += step) values.push(Math.round(v));
+                if (values[values.length-1] < Math.round(maxHeight)) values.push(Math.round(maxHeight));
+
+                for (let i = 0; i < values.length; i++) {
+                    const value = values[i];
+                    const pct = maxHeight === 0 ? 0 : value / maxHeight;
+                    const tick = document.createElement('div');
+                    tick.className = 'tick';
+                    tick.style.bottom = `${pct * 100}%`;
+
+                    const mark = document.createElement('div');
+                    mark.className = 'tick-mark';
+                    mark.style.top = '50%';
+                    mark.style.transform = 'translateY(-50%)';
+
+                    const label = document.createElement('div');
+                    label.className = 'tick-label';
+                    label.textContent = `${value} m`;
+                    label.style.top = '50%';
+                    label.style.transform = 'translateY(-50%)';
+
+                    tick.appendChild(mark);
+                    tick.appendChild(label);
+                    heightScale.appendChild(tick);
+                }
+            }
+
+            // --- Start Ride ---
+            startRideBtn.addEventListener('click', () => {
+                if (!isAnimating) {
+                    updateSimulation(true);
+                }
+            });
+
+            // --- Reset Simulation ---
+            function resetSimulation() {
+                massSlider.value = 300;
+                heightSlider.value = 200;
+                timeSlider.value = 5;
+                updateSliderValues();
+                const narr = document.getElementById('narration');
+                if (narr) {
+                    narr.style.opacity = 0;
+                    narr.textContent = '';
+                }
+                // ensure visuals reset
+                cableCar.style.top = '80%';
+                // reset gauge needle/value
+                updateGauge(0);
+                // clear height bar and regenerate scale to default
+                if (heightProgress) heightProgress.style.height = '0%';
+                if (heightScale) renderHeightScale(parseFloat(heightSlider.value));
+            }
+
+            resetBtn.addEventListener('click', resetSimulation);
+
+            // --- Initial Setup ---
+            // render initial scale and setup visuals
+            if (heightScale) renderHeightScale(parseFloat(heightSlider.value));
+            updateSimulation(false);
+
+            // --- Mode buttons ---
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const basicModeDiv = document.getElementById('basic-mode');
+            const advancedModeDiv = document.getElementById('advanced-mode');
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (btn.dataset.mode === 'basic') {
+                        basicModeDiv.style.display = 'block';
+                        advancedModeDiv.style.display = 'none';
+                    } else {
+                        basicModeDiv.style.display = 'none';
+                        advancedModeDiv.style.display = 'block';
+                    }
+                });
+            });
+
+            // --- Fun facts fade loop animation ---
+            const funFacts = document.querySelectorAll('.animated-fact');
+            let currentIndex = 0;
+            const fadeTime = 600;
+            const displayTime = 7000;
+
+            funFacts.forEach(fact => {
+                fact.style.opacity = '0';
+                fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+                fact.style.display = 'none';
+            });
+
+            function cycleFacts() {
+                funFacts.forEach(f => {
+                    f.style.opacity = '0';
+                    f.style.display = 'none';
+                });
+
+                const current = funFacts[currentIndex];
+                current.style.display = 'block';
+                setTimeout(() => current.style.opacity = '1', 50);
+
+                setTimeout(() => {
+                    current.style.opacity = '0';
+                    setTimeout(() => {
+                        current.style.display = 'none';
+                        currentIndex = (currentIndex + 1) % funFacts.length;
+                        cycleFacts();
+                    }, fadeTime);
+                }, displayTime);
+            }
+
+            if (funFacts.length > 0) cycleFacts();
+
+            // --- Think & Decide interactive answers ---
+            const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+            const answerDiv = document.getElementById('think-answer');
+            const correctAnswerText = 'C) The power would be doubled.';
+
+            thinkButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    thinkButtons.forEach(b => b.disabled = true);
+                    const btnText = btn.textContent.trim();
+                    const correctLetter = correctAnswerText.charAt(0);
+                    const selectedLetter = btnText.charAt(0);
+                    if (selectedLetter === correctLetter) {
+                        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✔ ' + btnText;
+                    } else {
+                        btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✖ ' + btnText;
+                        thinkButtons.forEach(b => {
+                            if (b.textContent.trim().charAt(0) === correctLetter) {
+                                b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                                b.style.color = 'white';
+                                b.textContent = '✔ ' + b.textContent.trim();
+                            }
+                        });
+                    }
+                    answerDiv.style.display = 'block';
+                });
+            });
+
+            // --- CodeMirror Editor for Python ---
+            const editorElement = document.getElementById("python-editor");
+            if (editorElement) {
+                const editor = CodeMirror(editorElement, {
+                    value: `# --- Input Parameters ---
+mass = 300      # in kilograms (kg)
+height = 200    # in meters (m)
+time_min = 5    # in minutes
+g = 9.8         # acceleration due to gravity in m/s²
+
+# --- Calculations ---
+# 1. Convert time to seconds
+time_sec = time_min * 60
+
+# 2. Calculate the work done against gravity
+work_done = mass * g * height
+
+# 3. Calculate the power consumed
+power = work_done / time_sec
+
+# --- Output Results ---
+print(f"Work Done: {work_done:,.2f} Joules")
+print(f"Power Required: {power:,.2f} Watts")`,
+                    mode: "python",
+                    theme: "dracula",
+                    lineNumbers: true,
+                    tabSize: 4,
+                    indentUnit: 4,
+                });
+
+                const runBtn = document.getElementById("run-python");
+                const outputBox = document.getElementById("python-output");
+
+                runBtn.addEventListener("click", async () => {
+                    const code = editor.getValue().trim();
+                    outputBox.textContent = "⏳ Running your Python code...";
+                    outputBox.style.color = "#00ffb0";
+
+                    try {
+                        const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                language: "python",
+                                version: "3.10.0",
+                                files: [{ content: code }],
+                                stdin: ""
+                            })
+                        });
+                        const data = await response.json();
+
+                        let outputText = "";
+                        if (data.run) {
+                            const stdout = data.run.stdout?.trim();
+                            const stderr = data.run.stderr?.trim();
+
+                            if (stderr) {
+                                outputText += "❌ Error:\n" + stderr + "\n\n";
+                            }
+                            if (stdout) {
+                                outputText += "✅ Output:\n" + stdout;
+                            }
+
+                            if (!stdout && !stderr) {
+                                outputText = "⚠️ No output or errors returned.";
+                            }
+                        } else {
+                            outputText = "⚠️ Unexpected API response.";
+                        }
+
+                        outputBox.textContent = outputText.trim();
+                        if (outputText.includes("Error") || outputText.includes("Traceback")) {
+                            outputBox.style.color = "#ff6b6b";
+                        } else {
+                            outputBox.style.color = "#00ffb0";
+                        }
+                    } catch (err) {
+                        outputBox.textContent = "❌ Error running code: " + err.message;
+                        outputBox.style.color = "#ff6b6b";
+                    }
+                });
+            }
+
+            // --- AI Reflection Feedback ---
+            const reviewButton = document.getElementById('review-reflection');
+            const reflectionArea = document.querySelector('.reflection-area');
+            const feedbackDiv = document.getElementById('ai-feedback');
+            const feedbackContent = document.getElementById('ai-feedback-content');
+
+            reviewButton.addEventListener('click', async () => {
+                const reflectionText = reflectionArea.value.trim();
+
+                if (!reflectionText) {
+                    feedbackDiv.style.display = 'block';
+                    feedbackContent.textContent = 'Write your thoughts first for AI review!';
+                    feedbackContent.style.color = '#ff6b6b';
+                    return;
+                }
+
+                feedbackDiv.style.display = 'block';
+                feedbackContent.textContent = 'Analyzing...';
+
+                try {
+                    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer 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",
+                            "X-Title": "Ropeway Ride Reflection Tool",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: "deepseek/deepseek-chat-v3.1:free",
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: "You are a physics tutor. Review a student's explanation of what would happen to the cable car if the motor did more work than just mgh, given that it moves at constant speed (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+                                },
+                                {
+                                    role: "user",
+                                    content: `Student explanation: "${reflectionText}"`
+                                }
+                            ],
+                            max_tokens: 150
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.choices && data.choices[0]?.message?.content) {
+                        let htmlContent = data.choices[0].message.content.trim();
+                        htmlContent = htmlContent
+                            .replace(/<\｜.*?\｜>/g, '')
+                            .replace(/\\n/g, '')
+                            .trim();
+                        feedbackContent.innerHTML = htmlContent;
+                        feedbackContent.style.color = '#3b82f6';
+                    } else {
+                        feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+                        feedbackContent.style.color = '#f08a5d';
+                    }
+                } catch (err) {
+                    feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+                    feedbackContent.style.color = '#ff6b6b';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

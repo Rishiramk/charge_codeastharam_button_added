@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exothermic Reaction Temperature Tracker - Interactive Chemistry Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--color-card);
+            border-right: 2px solid var(--color-border);
+            padding: 24px;
+            overflow-y: auto;
+            height: calc(100vh - 72px);
+            position: sticky;
+            top: 72px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .lesson-item {
+            background: var(--color-background);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+            transform: scaleY(0);
+            transition: transform 0.2s ease;
+        }
+
+        .lesson-item:hover {
+            transform: translateX(4px);
+            border-color: var(--color-border);
+        }
+
+        .lesson-item.active {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-color: var(--color-primary);
+        }
+
+        .lesson-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .lesson-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        .lesson-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .lesson-progress {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--color-border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            width: 35%;
+            transition: width 0.4s ease;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        /* Learning Goals */
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Scenario Box */
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        /* Visual Container */
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        /* Steps */
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* Fun fact */
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Formula Box */
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        /* Simulation Panel */
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .slider-value {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--color-card);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid var(--color-primary);
+            transition: all 0.15s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--color-card);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid var(--color-primary);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--color-primary);
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        /* Hint Box */
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        /* Fun Facts Box */
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        /* Reflection Area */
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        /* Real-World Grid */
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* SVG Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* Theme Toggle in Title Card */
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        /* Enhanced Thermometer Animation Styles */
+        .thermo-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            max-width: 300px;
+            margin: 20px auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            background: var(--color-card);
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            overflow: hidden;
+        }
+
+        .thermometer-svg {
+            width: 80px;
+            height: 200px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .liquid-fill {
+            transition: all 1.5s ease-in-out;
+        }
+
+        .glow-effect {
+            filter: url(#glow);
+        }
+
+        .heat-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                z-index: 90;
+                transition: left 0.3s ease;
+            }
+
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+
+            .thermo-container {
+                height: 200px;
+                max-width: 250px;
+            }
+
+            .thermometer-svg {
+                width: 60px;
+                height: 150px;
+            }
+        }
+        @keyframes riseWaves {
+  from { background-position-y: 100px; }
+  to { background-position-y: 0; }
+}
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🔥 Exothermic Reaction Temperature Tracker</h1>
+                    <p class="card-subtitle">Calculate the temperature change when a chemical reaction releases heat into its surroundings.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the concept of an exothermic reaction and heat transfer.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Apply the specific heat capacity formula to a real-world chemistry problem.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Analyze how heat, mass, and specific heat capacity influence temperature change.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            A chemist dissolves a compound in <strong>250 g</strong> of water. The chemical reaction is <strong>exothermic</strong> and releases exactly <strong>10,000 Joules</strong> of heat energy into the water. If the water's initial temperature was <strong>20.0 °C</strong>, what will its final temperature be? Let's help the chemist find out! The formula for heat absorbed by a substance is: <strong>q = mcΔT</strong> (Where <strong>c</strong> for water is 4.184 J/g°C)
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">🔥</div>
+                            <p>This image shows a simple calorimetry setup. As the chemical dissolves, it releases heat (<strong>q</strong>) into the water. The thermometer measures the change in temperature (<strong>ΔT</strong>), visually demonstrating the energy transfer from the reaction to the surroundings (the water).</p>
+                        </div>
+                    </div>
+                    
+                   <!-- 4. Interactive Simulation (Enhanced Visual Edition) -->
+<div class="card">
+  <h2 class="card-title">Interactive Simulation</h2>
+  <div class="simulation-panel">
+    
+    <!-- Reaction Mode Toggle -->
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+      <label style="font-weight: 600; margin-right: 8px;">Mode:</label>
+      <select id="reaction-mode" style="
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 2px solid var(--color-border);
+        background: var(--color-card);
+        font-weight: 600;
+        cursor: pointer;
+      ">
+        <option value="exothermic">Exothermic 🔥</option>
+        <option value="endothermic">Endothermic ❄️</option>
+      </select>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-group">
+      <div class="control-item">
+        <label>Heat Released (Joules): <span class="slider-value" id="heat-value">10000</span></label>
+        <input type="range" class="slider" min="1000" max="20000" value="10000" id="heat-slider">
+      </div>
+      <div class="control-item">
+        <label>Mass of Water (grams): <span class="slider-value" id="mass-value">250</span></label>
+        <input type="range" class="slider" min="50" max="500" value="250" id="mass-slider">
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="btn btn-primary" id="run-sim">▶ Run Simulation</button>
+      <button class="btn btn-secondary" id="reset-sim">↻ Reset</button>
+    </div>
+
+    <!-- Beaker Visualization -->
+    <div class="beaker-visual" style="margin: 40px auto; position: relative;">
+      <svg viewBox="0 0 200 240" width="200" height="240">
+        <rect x="50" y="20" width="100" height="180" rx="20" ry="20" fill="none" stroke="#555" stroke-width="3" />
+        <rect id="water-fill" x="52" y="120" width="96" height="80" rx="18" ry="18" fill="url(#waterGradient)" />
+        <defs>
+          <linearGradient id="waterGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop id="waterColorTop" offset="0%" stop-color="#4da6ff" />
+            <stop id="waterColorBottom" offset="100%" stop-color="#0052cc" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div id="heat-waves" style="
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 0;
+        height: 100px;
+        background: repeating-linear-gradient(transparent, transparent 15px, rgba(255, 99, 71, 0.3) 20px);
+        opacity: 0;
+        animation: riseWaves 3s linear infinite;
+        pointer-events: none;
+      "></div>
+
+      <div id="temp-display" style="
+        position: absolute;
+        top: 0;
+        width: 100%;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: var(--color-primary);
+      ">20.00 °C</div>
+    </div>
+
+    <!-- Energy Gauge -->
+    <div style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 16px;">
+      <div style="width: 20px; height: 100px; border: 2px solid var(--color-border); border-radius: 8px; overflow: hidden;">
+        <div id="energy-bar" style="width: 100%; height: 0%; background: linear-gradient(180deg, #00e676, #0078ff); transition: height 1s ease;"></div>
+      </div>
+      <span style="font-weight: 600;">Energy Released</span>
+    </div>
+
+    <!-- Narration -->
+    <p id="narration" style="
+      text-align: center;
+      margin-top: 16px;
+      font-weight: 500;
+      color: #64748b;
+    ">
+      Adjust the sliders and click "Run Simulation" to visualize how heat affects temperature.
+    </p>
+
+    <!-- Results Panel -->
+    <div class="results-panel" id="sim-results">
+      <h3 style="margin-bottom: 16px; font-weight: 600;">Results</h3>
+      <div class="result-item">
+        <span class="result-label">Final Temperature:</span>
+        <span class="result-value" id="final-temp">29.56 °C</span>
+      </div>
+    </div>
+  </div>
+  
+</div>
+                    
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                            <strong>Input:</strong> Get the heat released (<strong>q</strong>), the mass of the water (<strong>m</strong>), the specific heat capacity of water (<strong>c</strong>), and the initial temperature (<strong>T<sub>initial</sub></strong>).<br>
+                            <strong>Process:</strong>
+                            <ol style="margin-left: 24px; margin-top: 12px;">
+                                <li>Rearrange the formula to solve for the change in temperature: <strong>ΔT = q / (m c)</strong>.</li>
+                                <li>Calculate the value of <strong>ΔT</strong>.</li>
+                                <li>Add the temperature change to the initial temperature to find the final temperature: <strong>T<sub>final</sub> = T<sub>initial</sub> + ΔT</strong>.</li>
+                            </ol>
+                            <strong>Output:</strong> The final result is the final temperature, <strong>T<sub>final</sub></strong>.
+
+                            
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: q, m, c, T_initial] → [Calculate: ΔT = q / (m*c)] → [Calculate: T_final = T_initial + ΔT] → [Output: T_final]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input Parameters<br><small>(q, m, c, T_initial)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Calculate Temperature Change<br><small>(ΔT = q / (m*c), T_final = T_initial + ΔT)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output Results<br><small>(T_final)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+                    
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;"></div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The final temperature is <strong>29.56 °C</strong>, an increase of 9.56 °C. This confirms the reaction is <strong>exothermic</strong> because the chemical system lost energy and released it as heat into its surroundings (the water), causing the water's temperature to rise.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The final temperature is <strong>29.56 °C</strong>, an increase of 9.56 °C. This confirms the reaction is <strong>exothermic</strong> because the chemical system lost energy and released it as heat into its surroundings (the water), causing the water's temperature to rise.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+                    
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> If the chemist used <strong>double the mass of water</strong> (500 g) but the reaction released the same amount of heat, what would happen to the temperature change (ΔT)?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) It would double.</button>
+                            <button class="btn btn-secondary">B) It would be halved.</button>
+                            <button class="btn btn-secondary">C) It would stay the same.</button>
+                        </div>
+                        <div id="think-answer" style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> B) It would be halved. According to the formula <strong>ΔT = q / (m c)</strong>, temperature change is inversely proportional to mass. With twice the mass to heat up, the same amount of energy results in only half the temperature increase.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of an exothermic reaction like a <strong>person jumping into a small swimming pool</strong>. The <strong>heat released (q)</strong> is the "splash" or the energy the person brings into the water. The <strong>mass of water (m)</strong> is the size of the pool. The <strong>temperature change (ΔT)</strong> is how much the water level rises. A big splash (<strong>q</strong>) in a small pool (<strong>m</strong>) will cause the water level (<strong>ΔT</strong>) to rise a lot. However, the same big splash in a very large pool will barely raise the water level at all.
+                        </p>
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> Confusing the "system" (the chemical reaction) with the "surroundings" (the water). In an exothermic process, the system <em>loses</em> heat, while the surroundings <em>gain</em> heat and get hotter.
+                        </div>
+                    </div>
+                    
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">The core of this problem is the <strong>Specific Heat Capacity</strong> formula, which quantifies the relationship between heat energy and temperature change.</p>
+                        <div class="formula-box">q = m c ΔT</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>q</strong>: Heat energy transferred, measured in <strong>Joules (J)</strong>. For an exothermic reaction, this is the energy released.<br>
+                            <strong>m</strong>: Mass of the substance being heated, measured in <strong>grams (g)</strong>.<br>
+                            <strong>c</strong>: Specific heat capacity, a material's intrinsic property. It is the energy required to raise 1 gram of the substance by 1 °C. For water, it's very high: <strong>4.184 J/g°C</strong>.<br>
+                            <strong>ΔT</strong>: The change in temperature (<strong>T<sub>final</sub> - T<sub>initial</sub></strong>), measured in <strong>Celsius (°C)</strong> or Kelvin (K).
+                        </p>
+                    </div>
+                    
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>Confusing the "system" (the chemical reaction) with the "surroundings" (the water). In an exothermic process, the system <em>loses</em> heat, while the surroundings <em>gain</em> heat and get hotter.</li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>The concept of an <strong>endothermic</strong> reaction is the exact opposite. Heat flows from the surroundings into the system, causing the surroundings to get colder. In this case, the value of <strong>q</strong> would be negative, and the final temperature would be lower than the initial.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            Take a moment to reflect. If you performed this experiment with 250 g of ethanol (specific heat <strong>c ≈ 2.44 J/g°C</strong>) instead of water, would the final temperature be higher or lower than 29.56 °C? Why?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">👐</div>
+                                <h4>Instant Hand Warmers</h4>
+                                <p>The crystallization of sodium acetate in reusable hand warmers is an exothermic process that releases heat.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🍲</div>
+                                <h4>Self-Heating Meals</h4>
+                                <p>Some MREs (Meals, Ready-to-Eat) use an exothermic reaction between magnesium, iron, and saltwater to heat food without a flame.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🏗️</div>
+                                <h4>Construction</h4>
+                                <p>The curing of concrete is a slow exothermic reaction that releases a significant amount of heat over time.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🔥</div>
+                                <h4>Combustion</h4>
+                                <p>Burning fuels like wood, gasoline, or natural gas is a rapid exothermic reaction that we use for energy and heat.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Chemistry Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Did you know?</strong> <strong>Calorimetry</strong> is the science of measuring heat flow associated with chemical reactions or physical changes. The simple setup in our scenario is a basic calorimeter.
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Phase Changes:</strong> Phase changes can also be exothermic! When water vapor <em>condenses</em> into liquid water, it releases a large amount of latent heat, which is why steam burns are so severe.
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>Thermite:</strong> The most powerful non-nuclear exothermic reaction known is the thermite reaction between aluminum powder and a metal oxide, which can reach temperatures of over 2,500 °C, hot enough to melt steel.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    /* -------------------- THEME TOGGLE -------------------- */
+    const themeToggleCard = document.getElementById('theme-toggle-card');
+    const themeIcon = document.getElementById('theme-icon');
+    const root = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    root.setAttribute('data-theme', savedTheme);
+    themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+    themeToggleCard.addEventListener('click', () => {
+        const currentTheme = root.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', newTheme);
+        themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        localStorage.setItem('theme', newTheme);
+    });
+
+    /* -------------------- NEW ENHANCED SIMULATION -------------------- */
+    const heatSlider = document.getElementById("heat-slider");
+    const massSlider = document.getElementById("mass-slider");
+    const heatValue = document.getElementById("heat-value");
+    const massValue = document.getElementById("mass-value");
+    const finalTempEl = document.getElementById("final-temp");
+    const waterFill = document.getElementById("water-fill");
+    const tempDisplay = document.getElementById("temp-display");
+    const energyBar = document.getElementById("energy-bar");
+    const narration = document.getElementById("narration");
+    const reactionMode = document.getElementById("reaction-mode");
+    const heatWaves = document.getElementById("heat-waves");
+
+    [heatSlider, massSlider].forEach(slider => {
+        slider.addEventListener('input', () => {
+            heatValue.textContent = heatSlider.value;
+            massValue.textContent = massSlider.value;
+        });
+    });
+
+    document.getElementById("run-sim").addEventListener("click", () => {
+        const q = parseFloat(heatSlider.value);
+        const m = parseFloat(massSlider.value);
+        const c = 4.184;
+        const T_initial = 20.0;
+        const mode = reactionMode.value;
+        const deltaT = (mode === "exothermic" ? 1 : -1) * q / (m * c);
+        const T_final = T_initial + deltaT;
+
+        const startColor = mode === "exothermic" ? "#4da6ff" : "#ffcccc";
+        const endColor = mode === "exothermic" ? "#ff4d4d" : "#00b7eb";
+        document.getElementById("waterColorTop").setAttribute("stop-color", endColor);
+        document.getElementById("waterColorBottom").setAttribute("stop-color", startColor);
+
+        const newY = 200 - Math.min(Math.abs(deltaT) * 4, 80);
+        waterFill.setAttribute("y", newY);
+        waterFill.setAttribute("height", 200 - newY);
+
+        let start = T_initial, end = T_final, duration = 1500, startTime;
+        function animateTemp(ts) {
+            if (!startTime) startTime = ts;
+            const progress = (ts - startTime) / duration;
+            const current = start + (end - start) * Math.min(progress, 1);
+            tempDisplay.textContent = current.toFixed(2) + " °C";
+            finalTempEl.textContent = current.toFixed(2) + " °C";
+            if (progress < 1) requestAnimationFrame(animateTemp);
+        }
+        requestAnimationFrame(animateTemp);
+
+        energyBar.style.height = Math.min((q / 20000) * 100, 100) + "%";
+        energyBar.style.background = mode === "exothermic"
+            ? "linear-gradient(180deg, #ff6b6b, #ff3d00)"
+            : "linear-gradient(180deg, #00b7eb, #0078ff)";
+
+        heatWaves.style.opacity = mode === "exothermic" ? "1" : "0";
+
+        narration.textContent = mode === "exothermic"
+            ? `The reaction released ${q} J of heat. The water absorbed it, increasing temperature to ${T_final.toFixed(2)} °C.`
+            : `The reaction absorbed ${q} J of heat. The water lost energy, cooling to ${T_final.toFixed(2)} °C.`;
+    });
+
+    document.getElementById("reset-sim").addEventListener("click", () => {
+        waterFill.setAttribute("y", "120");
+        waterFill.setAttribute("height", "80");
+        tempDisplay.textContent = "20.00 °C";
+        finalTempEl.textContent = "20.00 °C";
+        energyBar.style.height = "0%";
+        heatWaves.style.opacity = "0";
+        narration.textContent = 'Adjust the sliders and click "Run Simulation" to visualize how heat affects temperature.';
+    });
+
+    /* -------------------- MODE TOGGLE -------------------- */
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const basicModeDiv = document.getElementById('basic-mode');
+    const advancedModeDiv = document.getElementById('advanced-mode');
+
+    modeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            modeButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (btn.dataset.mode === 'basic') {
+                basicModeDiv.style.display = 'block';
+                advancedModeDiv.style.display = 'none';
+            } else {
+                basicModeDiv.style.display = 'none';
+                advancedModeDiv.style.display = 'block';
+            }
+        });
+    });
+
+    /* -------------------- FUN FACTS FADE LOOP -------------------- */
+    const funFacts = document.querySelectorAll('.animated-fact');
+    let currentIndex = 0;
+    const fadeTime = 600;
+    const displayTime = 7000;
+
+    funFacts.forEach(fact => {
+        fact.style.opacity = '0';
+        fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+        fact.style.display = 'none';
+    });
+
+    function cycleFacts() {
+        funFacts.forEach(f => {
+            f.style.opacity = '0';
+            f.style.display = 'none';
+        });
+
+        const current = funFacts[currentIndex];
+        current.style.display = 'block';
+        setTimeout(() => current.style.opacity = '1', 50);
+
+        setTimeout(() => {
+            current.style.opacity = '0';
+            setTimeout(() => {
+                current.style.display = 'none';
+                currentIndex = (currentIndex + 1) % funFacts.length;
+                cycleFacts();
+            }, fadeTime);
+        }, displayTime);
+    }
+
+    if (funFacts.length > 0) cycleFacts();
+
+    /* -------------------- THINK & DECIDE INTERACTIVE -------------------- */
+    const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+    const answerDiv = document.getElementById('think-answer');
+    const correctAnswerText = 'B) It would be halved.';
+
+    thinkButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            thinkButtons.forEach(b => b.disabled = true);
+            const btnText = btn.textContent.trim();
+            const correctLetter = correctAnswerText.charAt(0);
+            const selectedLetter = btnText.charAt(0);
+            if (selectedLetter === correctLetter) {
+                btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                btn.style.color = 'white';
+                btn.textContent = '✔ ' + btnText;
+            } else {
+                btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+                btn.style.color = 'white';
+                btn.textContent = '✖ ' + btnText;
+                thinkButtons.forEach(b => {
+                    if (b.textContent.trim().charAt(0) === correctLetter) {
+                        b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                        b.style.color = 'white';
+                        b.textContent = '✔ ' + b.textContent.trim();
+                    }
+                });
+            }
+            answerDiv.style.display = 'block';
+        });
+    });
+
+    /* -------------------- CODEMIRROR PYTHON EDITOR -------------------- */
+    const editorElement = document.getElementById("python-editor");
+    if (editorElement) {
+        const editor = CodeMirror(editorElement, {
+            value: `def calculate_final_temp(q, m, c, initial_temp):
+"""Calculates the final temperature after heat is absorbed."""
+
+# Calculate the change in temperature
+delta_T = q / (m * c)
+
+# Calculate the final temperature
+final_temp = initial_temp + delta_T
+
+return final_temp
+
+# Scenario parameters
+heat_released_J = 10000  # Joules
+mass_water_g = 250       # grams
+specific_heat_c = 4.184  # J/g°C
+initial_T_C = 20.0       # Celsius
+
+# Calculate and print the result
+final_temperature = calculate_final_temp(heat_released_J, mass_water_g, specific_heat_c, initial_T_C)
+print(f"The final temperature of the water is: {final_temperature:.2f} °C")`,
+            mode: "python",
+            theme: "dracula",
+            lineNumbers: true,
+            tabSize: 4,
+            indentUnit: 4,
+        });
+
+        const runBtn = document.getElementById("run-python");
+        const outputBox = document.getElementById("python-output");
+
+        runBtn.addEventListener("click", async () => {
+            const code = editor.getValue().trim();
+            outputBox.textContent = "⏳ Running your Python code...";
+            outputBox.style.color = "#00ffb0";
+
+            try {
+                const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        language: "python",
+                        version: "3.10.0",
+                        files: [{ content: code }]
+                    })
+                });
+                const data = await response.json();
+
+                let outputText = "";
+                if (data.run) {
+                    const stdout = data.run.stdout?.trim();
+                    const stderr = data.run.stderr?.trim();
+
+                    if (stderr) outputText += "❌ Error:\n" + stderr + "\n\n";
+                    if (stdout) outputText += "✅ Output:\n" + stdout;
+                    if (!stdout && !stderr) outputText = "⚠️ No output or errors returned.";
+                } else {
+                    outputText = "⚠️ Unexpected API response.";
+                }
+
+                outputBox.textContent = outputText.trim();
+                outputBox.style.color = outputText.includes("Error") ? "#ff6b6b" : "#00ffb0";
+            } catch (err) {
+                outputBox.textContent = "❌ Error running code: " + err.message;
+                outputBox.style.color = "#ff6b6b";
+            }
+        });
+    }
+
+    /* -------------------- AI REFLECTION FEEDBACK -------------------- */
+    const reviewButton = document.getElementById('review-reflection');
+    const reflectionArea = document.querySelector('.reflection-area');
+    const feedbackDiv = document.getElementById('ai-feedback');
+    const feedbackContent = document.getElementById('ai-feedback-content');
+
+    reviewButton.addEventListener('click', async () => {
+        const reflectionText = reflectionArea.value.trim();
+
+        if (!reflectionText) {
+            feedbackDiv.style.display = 'block';
+            feedbackContent.textContent = 'Write your thoughts first for AI review!';
+            feedbackContent.style.color = '#ff6b6b';
+            return;
+        }
+
+        feedbackDiv.style.display = 'block';
+        feedbackContent.textContent = 'Analyzing...';
+
+        try {
+            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer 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",
+                    "X-Title": "Chemistry Reflection Tool",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "deepseek/deepseek-chat-v3.1:free",
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a chemistry tutor. Review a student's explanation of exothermic reactions and specific heat capacity for clarity and accuracy (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+                        },
+                        {
+                            role: "user",
+                            content: `Student explanation: "${reflectionText}"`
+                        }
+                    ],
+                    max_tokens: 150
+                })
+            });
+
+            const data = await response.json();
+            if (data.choices && data.choices[0]?.message?.content) {
+                let htmlContent = data.choices[0].message.content.trim()
+                    .replace(/<\｜.*?\｜>/g, '')
+                    .replace(/\\n/g, '')
+                    .trim();
+                feedbackContent.innerHTML = htmlContent;
+                feedbackContent.style.color = '#3b82f6';
+            } else {
+                feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+                feedbackContent.style.color = '#f08a5d';
+            }
+        } catch (err) {
+            feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+            feedbackContent.style.color = '#ff6b6b';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

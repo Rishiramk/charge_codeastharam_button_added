@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Coordinates - Interactive Trigonometry Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- MathJax for LaTeX rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --color-error: #ff5656;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .control-item input[type="number"] {
+            width: 100%;
+            max-width: 200px;
+            padding: 8px;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--color-background);
+            color: var(--color-text);
+        }
+
+        .control-item input[type="number"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .control-item span {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-left: 8px;
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .result-message {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .unit-circle {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            margin: 24px auto;
+            position: relative;
+            border: 2px solid var(--color-border);
+            border-radius: 50%;
+            background: #e6f3fa;
+        }
+
+        .circle-center {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .angle-line {
+            position: absolute;
+            width: 50%;
+            height: 2px;
+            background: #0078ff;
+            top: 50%;
+            left: 50%;
+            transform-origin: left;
+            transform: rotate(0deg);
+            transition: transform 0.5s ease;
+        }
+
+        .secant-line {
+            position: absolute;
+            width: 150px;
+            height: 2px;
+            background: #00c853;
+            top: 50%;
+            left: 50%;
+            transform-origin: left;
+            display: none;
+        }
+
+        .circle-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            top: 50%;
+            left: 100%;
+            transform: translate(-50%, -50%);
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+
+            .unit-circle {
+                max-width: 200px;
+                height: 200px;
+            }
+        }
+       .laser-scene {
+  position: relative;
+  width: 400px;
+  height: 300px;
+  margin: 20px auto;
+  background: radial-gradient(circle at center, #f4f9ff, #e3eeff);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.mirror-line {
+  position: absolute;
+  bottom: 50px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #0078ff, #00c4ff);
+  box-shadow: 0 0 6px #00c4ff;
+}
+
+.laser-beam,
+.reflection-beam {
+  position: absolute;
+  bottom: 50px;
+  left: 200px;
+  height: 3px;
+  width: 160px;
+  transform-origin: left bottom;
+  background: linear-gradient(90deg, #ff0080, #ff80c0);
+  box-shadow: 0 0 10px rgba(255, 0, 128, 0.6);
+  transition: transform 0.5s ease;
+}
+
+.reflection-beam {
+  background: linear-gradient(90deg, #00f5d4, #06d6a0);
+}
+
+.origin-dot {
+  position: absolute;
+  bottom: 48px;
+  left: 198px;
+  width: 8px;
+  height: 8px;
+  background: #ff0077;
+  border-radius: 50%;
+}
+
+.impact-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #00ffb0;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #00ffb0;
+  display: none;
+}
+
+.domain-warning {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff3f3;
+  color: #ff3d00;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  display: none;
+}
+
+.result-panel {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: 600;
+  color: #0b2545;
+}
+
+/* ===== WAVE RIDER SIMULATION ===== */
+#waveCanvas {
+  display: block;
+  margin: 0 auto;
+  background: linear-gradient(to top, #dff4ff, #f9fcff);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.wave-info {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  color: #0b2545;
+}
+
+/* ===== Control Displays ===== */
+#angle-display,
+#theta-display {
+  font-weight: 600;
+  color: #0078ff;
+  margin-left: 8px;
+}
+
+input[type="range"] {
+  width: 200px;
+  accent-color: #0078ff;
+}
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🗺️ Treasure Coordinates</h1>
+                    <p class="card-subtitle">Learn to calculate inverse trigonometric functions like \( \sec^{-1}(x) \) using Python and reciprocal identities.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the reciprocal relationship between <strong>secant</strong> and <strong>cosine</strong>.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Apply the identity \( \sec^{-1}(x) = \cos^{-1}\left(\frac{1}{x}\right) \) to solve problems.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Use Python's <code>math</code> module to compute inverse trigonometric functions and convert between radians and degrees.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            Two young explorers, Neil and Dia, are decoding an ancient treasure map. The map gives them a crucial clue: an angle formed by three markers has a secant value of \( \frac{2}{\sqrt{3}} \). To find the angle itself, they need to calculate \( \sec^{-1}\left(\frac{2}{\sqrt{3}}\right) \). Since most calculators and programming languages (including Python) don't have a direct function for inverse secant, they must cleverly convert it into a problem involving inverse cosine. Let's help them solve it! This task relates to Class 12 Mathematics, Chapter 2: Inverse Trigonometric Functions.
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📍</div>
+                            <p>A unit circle helps visualize the relationship. The <strong>cosine</strong> of an angle is the x-coordinate where the angle's side intersects the circle. The <strong>secant</strong> is the length of the line segment from the origin to the point where the tangent line at that intersection point crosses the x-axis. This visually confirms that \( \sec(\theta) = \frac{1}{\cos(\theta)} \).</p>
+                            <div class="unit-circle" id="unit-circle">
+                                <div class="circle-center"></div>
+                                <div class="angle-line" id="angle-line"></div>
+                                <div class="secant-line" id="secant-line"></div>
+                                <div class="circle-point" id="circle-point"></div>
+                            </div>
+                        </div>
+                    </div>
+
+    <!-- ===== LASER SIMULATION ===== -->
+    <section id="laser-section" class="card simulation-card">
+      <h2 class="card-title">🔦 Laser & Mirror: Visualizing Secant</h2>
+      <div class="controls-group">
+        <label for="angle-slider">Adjust Laser Angle (°):</label>
+        <input type="range" id="angle-slider" min="0" max="180" value="45" step="1">
+        <span id="angle-display">θ = 45°</span>
+      </div>
+
+      <div class="laser-scene">
+        <div class="mirror-line"></div>
+        <div class="laser-beam" id="laser-beam"></div>
+        <div class="reflection-beam" id="reflection-beam"></div>
+        <div class="origin-dot"></div>
+        <div class="impact-dot" id="impact-dot"></div>
+        <div id="domain-warning" class="domain-warning">⚠️ Out of range (|x| < 1)</div>
+      </div>
+
+      <div class="result-panel">
+        <span id="secant-value">sec(θ) = 1.414</span>
+      </div>
+    </section>
+
+    <!-- ===== WAVE RIDER SIMULATION ===== -->
+    <section id="wave-section" class="card simulation-card">
+      <h2 class="card-title">🌊 Wave Rider: Cosine & Secant in Action</h2>
+      <div class="controls-group">
+        <label for="theta-slider">Move Rider (°):</label>
+        <input type="range" id="theta-slider" min="0" max="360" value="0" step="1">
+        <span id="theta-display">θ = 0°</span>
+      </div>
+
+      <canvas id="waveCanvas" width="600" height="250"></canvas>
+      <div class="wave-info">
+        cos(θ) = <span id="cos-val">1.000</span> &nbsp;&nbsp; sec(θ) = <span id="sec-val">1.000</span>
+      </div>
+    </section>
+  </div>
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                            <strong>Input:</strong> Define the value \( x = \frac{2}{\sqrt{3}} \).<br>
+                            <strong>Process Step 1:</strong> Check if the absolute value of <code>x</code> is greater than or equal to 1. This is the required <strong>domain</strong> for the inverse secant function.<br>
+                            <strong>Process Step 2:</strong> Apply the reciprocal identity: calculate the inverse cosine of \( \frac{1}{x} \). In this case, we compute \( \cos^{-1}\left(\frac{\sqrt{3}}{2}\right) \).<br>
+                            <strong>Process Step 3:</strong> The result from <code>math.acos()</code> is in <strong>radians</strong>. Convert this value to <strong>degrees</strong> for easier interpretation.<br>
+                            <strong>Output:</strong> Print the final angle in both radians and degrees.
+                        </div>
+                    </div>
+                    
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: x] → [Check if |x| ≥ 1] → [Calculate: acos(1/x)] → [Convert to Degrees] → [Output: Angle]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input<br><small>(x)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Process<br><small>(Check & Calculate)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output<br><small>(Angle)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+                    
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;"></div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The code successfully finds the angle to be <strong>30 degrees</strong> (or <strong>0.5236 radians</strong>, which is \( \frac{\pi}{6} \)). The most critical part of the code is the <code>if abs(x) >= 1:</code> check. The inverse secant function is undefined for values between -1 and 1, so this check ensures our program doesn't produce a mathematical error for invalid inputs.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The code successfully finds the angle to be <strong>30 degrees</strong> (or <strong>0.5236 radians</strong>, which is \( \frac{\pi}{6} \)). The most critical part of the code is the <code>if abs(x) >= 1:</code> check. The inverse secant function is undefined for values between -1 and 1, so this check ensures our program doesn't produce a mathematical error for invalid inputs.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+                    
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> Why is it necessary to use the identity \( \sec^{-1}(x) = \cos^{-1}\left(\frac{1}{x}\right) \) when coding in Python?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) It is more mathematically accurate.</button>
+                            <button class="btn btn-secondary">B) Python's <code>math</code> module has a function for <code>acos</code> but not for <code>asec</code>.</button>
+                            <button class="btn btn-secondary">C) It makes the program run faster.</button>
+                        </div>
+                        <div id="think-answer" style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> B) Python's <code>math</code> module has a function for <code>acos</code> but not for <code>asec</code>. Most standard math libraries do not include inverse functions for secant, cosecant, and cotangent directly. Therefore, we must use their reciprocal relationships with cosine, sine, and tangent to compute them.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of <strong>secant</strong> and <strong>cosine</strong> as two people looking at the same right-angled triangle from different perspectives. <strong>Cosine</strong> is interested in the ratio: <code>Adjacent / Hypotenuse</code>. <strong>Secant</strong> is interested in the opposite ratio: <code>Hypotenuse / Adjacent</code>. They are simply reciprocals of each other! So, when you need to find the angle for a secant value (using \( \sec^{-1} \)), you can just flip the value (<code>1/x</code>) and ask the cosine guy (using \( \cos^{-1} \)) what angle he sees. It's the same angle!
+                        </p>
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> Forgetting to check the domain. Trying to calculate <code>math.acos(1/x)</code> for an <code>x</code> between -1 and 1 will cause <code>1/x</code> to be greater than 1 or less than -1, leading to a <code>ValueError</code> because the domain of <code>acos</code> is <code>[-1, 1]</code>.
+                        </div>
+                    </div>
+                    
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">This problem is solved using a fundamental inverse trigonometric identity:</p>
+                        <div class="formula-box">\( \sec^{-1}(x) = \cos^{-1}\left(\frac{1}{x}\right) \)</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>Domain:</strong> This identity is valid only when the input <code>x</code> is in the domain of the inverse secant function, which is \( |x| \ge 1 \). This means <code>x</code> must be in the interval \( (-\infty, -1] \cup [1, \infty) \).<br>
+                            <strong>Range:</strong> The principal value range for \( \sec^{-1}(x) \) is \( [0, \pi] \), excluding the point \( \frac{\pi}{2} \) (where cosine is 0 and secant is undefined).
+                        </p>
+                    </div>
+                    
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>Forgetting to check the domain. Trying to calculate <code>math.acos(1/x)</code> for an <code>x</code> between -1 and 1 will cause <code>1/x</code> to be greater than 1 or less than -1, leading to a <code>ValueError</code> because the domain of <code>acos</code> is <code>[-1, 1]</code>.</li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>The same reciprocal logic applies to the other functions! To find <code>csc⁻¹(x)</code>, you can use <code>sin⁻¹(1/x)</code>. To find <code>cot⁻¹(x)</code>, you can use <code>tan⁻¹(1/x)</code>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            The range of \( \sec^{-1}(x) \) is \( [0, \pi] \) but it can never be \( \frac{\pi}{2} \) (or 90°). Why is this specific value excluded? What does this mean in the context of a right-angled triangle?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🗺️</div>
+                                <h4>Navigation & Surveying</h4>
+                                <p>Calculating angles of bearing and elevation to pinpoint locations on a map or in the real world.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">⚛️</div>
+                                <h4>Physics</h4>
+                                <p>Analyzing wave mechanics, oscillations, and alternating currents.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🏗️</div>
+                                <h4>Engineering</h4>
+                                <p>Designing machine parts, determining angles for robotics, and calculating stress forces in structures like bridges.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🌌</div>
+                                <h4>Astronomy</h4>
+                                <p>Calculating the positions and paths of celestial objects.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🎮</div>
+                                <h4>Computer Graphics</h4>
+                                <p>Used in 3D modeling and game development to handle rotations and camera perspectives.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Etymology:</strong> The term "secant" comes from the Latin word <i>secare</i>, meaning "to cut." In a unit circle, the secant line "cuts" through the circle.
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Radians:</strong> Radians are a more "natural" unit for angles in higher mathematics and physics because they relate an angle directly to an arc length (\( \text{angle} = \frac{\text{arc length}}{\text{radius}} \)).
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>History:</strong> Ancient Greek astronomers like Hipparchus created the first trigonometric tables over 2,000 years ago to help with their astronomical calculations. They are considered the fathers of trigonometry.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+<!-- Combined JS (with explicit acos and asec displays) -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* === THEME TOGGLE === */
+  const themeToggleCard = document.getElementById('theme-toggle-card');
+  const themeIcon = document.getElementById('theme-icon');
+  const root = document.documentElement;
+  const savedTheme = 'light';
+  root.setAttribute('data-theme', savedTheme);
+  if (themeIcon) themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  if (themeToggleCard) {
+    themeToggleCard.addEventListener('click', () => {
+      const currentTheme = root.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', newTheme);
+      if (themeIcon) themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+    });
+  }
+
+  /* === Helper: create info nodes if missing === */
+  function ensureInfo(parentSelector, id, labelText) {
+    const parent = document.querySelector(parentSelector);
+    if (!parent) return null;
+    let el = parent.querySelector('#' + id);
+    if (!el) {
+      const span = document.createElement('div');
+      span.id = id;
+      span.style.fontWeight = '600';
+      span.style.marginTop = '6px';
+      span.textContent = labelText;
+      parent.appendChild(span);
+      el = span;
+    }
+    return el;
+  }
+
+  /* === LASER & MIRROR SIMULATION === */
+  (function () {
+    const slider = document.getElementById("angle-slider");
+    const angleDisplay = document.getElementById("angle-display");
+    const secantDisplay = document.getElementById("secant-value");
+    const beam = document.getElementById("laser-beam");
+    const reflection = document.getElementById("reflection-beam");
+    const warning = document.getElementById("domain-warning");
+    const impact = document.getElementById("impact-dot");
+
+    // ensure inverse displays in laser result panel
+    const laserResultPanel = (() => {
+      const panel = document.querySelector('#laser-section .result-panel') || document.querySelector('#laser-section');
+      return panel;
+    })();
+    const laserAsecEl = ensureInfo('#laser-section', 'laser-asec', 'asec(x) = ');
+    const laserAcosEl = ensureInfo('#laser-section', 'laser-acos', 'acos(y) = ');
+
+    if (!slider) return;
+
+    function updateLaserScene(angle) {
+      const radians = angle * Math.PI / 180;
+      const cosVal = Math.cos(radians);
+      const secVal = 1 / cosVal;
+
+      if (angleDisplay) angleDisplay.textContent = `θ = ${angle}°`;
+
+      // Domain checks and UI
+      if (!isFinite(secVal) || Math.abs(secVal) > 1e6) {
+        if (warning) warning.style.display = "block";
+        if (reflection) reflection.style.display = "none";
+        if (impact) impact.style.display = "none";
+        if (secantDisplay) secantDisplay.textContent = `sec(θ) = undefined`;
+        if (laserAsecEl) laserAsecEl.textContent = `asec(x) = undefined (|x| < 1 or cos θ = 0)`;
+        if (laserAcosEl) laserAcosEl.textContent = `acos(y) = ${ (isFinite(cosVal) && Math.abs(cosVal)<=1) ? (Math.acos(cosVal)*(180/Math.PI)).toFixed(1) + '°' : 'undefined' }`;
+        return;
+      }
+
+      if (warning) warning.style.display = "none";
+      if (reflection) reflection.style.display = "block";
+      if (impact) impact.style.display = "block";
+
+      // rotate beams; nice visual
+      if (beam) beam.style.transform = `rotate(${angle}deg)`;
+      if (reflection) reflection.style.transform = `rotate(${-angle}deg)`;
+
+      // move impact dot (visual approximation)
+      if (impact) {
+        const impactX = 200 + 150 * Math.cos(radians);
+        const impactY = 50 + 150 * Math.sin(radians);
+        impact.style.left = `${impactX - 5}px`;
+        impact.style.bottom = `${impactY - 50}px`;
+        impact.style.display = 'block';
+      }
+
+      if (secantDisplay) secantDisplay.textContent = `sec(θ) = ${isFinite(secVal) ? secVal.toFixed(3) : 'undefined'}`;
+
+      // compute inverse values:
+      // acos(y) for y = cos(θ) is always defined (cos ∈ [-1,1]) and gives principal value in [0,π]
+      const acosRad = Math.acos(cosVal);
+      const acosDeg = (acosRad * 180 / Math.PI).toFixed(1);
+
+      // asec(x) defined only when |x| >= 1 -> asec(x) = acos(1/x)
+      let asecText;
+      if (!isFinite(secVal) || Math.abs(secVal) < 1) {
+        asecText = 'undefined (domain: |x| ≥ 1)';
+      } else {
+        const asecRad = Math.acos(1 / secVal);
+        const asecDeg = (asecRad * 180 / Math.PI).toFixed(1);
+        asecText = `${asecDeg}° (${asecRad.toFixed(3)} rad)`;
+      }
+
+      if (laserAsecEl) laserAsecEl.textContent = `asec(x) = ${asecText}`;
+      if (laserAcosEl) laserAcosEl.textContent = `acos(y) = ${acosDeg}° (${acosRad.toFixed(3)} rad)`;
+
+      // friendly note if principal value differs from slider θ
+      if (laserResultPanel) {
+        let note = '';
+        // acos(cos θ) gives principal value in [0,π]; slider angle across 0..180 matches
+        // no extra note needed for laser (0..180)
+        const noteElId = 'laser-note';
+        let noteEl = laserResultPanel.querySelector('#' + noteElId);
+        if (!noteEl) {
+          noteEl = document.createElement('div');
+          noteEl.id = noteElId;
+          noteEl.style.marginTop = '6px';
+          noteEl.style.fontSize = '0.95rem';
+          laserResultPanel.appendChild(noteEl);
+        }
+        noteEl.textContent = `Note: asec(x) is computed as acos(1/x). acos() returns principal angle in [0°,180°].`;
+      }
+    }
+
+    slider.addEventListener("input", e => updateLaserScene(parseInt(e.target.value)));
+    updateLaserScene(parseInt(slider.value));
+  })();
+
+  /* === WAVE RIDER SIMULATION === */
+  (function () {
+    const canvas = document.getElementById("waveCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const waveSlider = document.getElementById("theta-slider");
+    const thetaDisplay = document.getElementById("theta-display");
+    const cosValEl = document.getElementById("cos-val");
+    const secValEl = document.getElementById("sec-val");
+
+    // ensure inverse displays for wave section
+    const wavePanel = document.querySelector('#wave-section');
+    const waveAcosEl = ensureInfo('#wave-section', 'wave-acos', 'acos(y) = ');
+    const waveAsecEl = ensureInfo('#wave-section', 'wave-asec', 'asec(x) = ');
+
+    function drawWave(thetaDeg) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const midY = h / 2;
+      const amp = 60;
+      const step = (2 * Math.PI) / w;
+
+      // draw cosine wave
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      for (let x = 0; x <= w; x++) {
+        const y = midY - amp * Math.cos(x * step);
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#0078ff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // rider position on the curve (use thetaDeg for position)
+      const thetaRad = thetaDeg * Math.PI / 180;
+      const riderX = (thetaDeg / 360) * w;
+      const riderY = midY - amp * Math.cos(thetaRad);
+
+      // secant height (visualized)
+      let secHeight;
+      const cosVal = Math.cos(thetaRad);
+      const secVal = 1 / cosVal;
+      if (!isFinite(secVal) || Math.abs(secVal) > 1e6) {
+        secHeight = amp * 10; // very tall visual (shows approaching undefined)
+      } else {
+        secHeight = amp * secVal;
+      }
+
+      // dashed secant line
+      ctx.beginPath();
+      ctx.moveTo(riderX, midY);
+      ctx.lineTo(riderX, midY - secHeight);
+      ctx.strokeStyle = "#ff006e";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // rider circle
+      ctx.beginPath();
+      ctx.arc(riderX, riderY, 7, 0, 2 * Math.PI);
+      ctx.fillStyle = "#00b4d8";
+      ctx.shadowColor = "#0077b6";
+      ctx.shadowBlur = 10;
+      ctx.fill();
+
+      // numeric displays
+      if (cosValEl) cosValEl.textContent = cosVal.toFixed(3);
+      if (secValEl) secValEl.textContent = (Math.abs(secVal) > 10 || !isFinite(secVal)) ? "undefined" : secVal.toFixed(3);
+      if (thetaDisplay) thetaDisplay.textContent = `θ = ${thetaDeg}°`;
+
+      // inverse computations:
+      // acos(y) for y = cos(thetaRad)
+      const acosRad = Math.acos(cosVal);
+      const acosDeg = (acosRad * 180 / Math.PI).toFixed(1);
+
+      // asec(x) for x = secVal when |x| >= 1
+      let asecText;
+      if (!isFinite(secVal) || Math.abs(secVal) < 1) {
+        asecText = 'undefined (|x| < 1)';
+      } else {
+        const asecRad = Math.acos(1 / secVal);
+        const asecDeg = (asecRad * 180 / Math.PI).toFixed(1);
+        asecText = `${asecDeg}° (${asecRad.toFixed(3)} rad)`;
+      }
+
+      if (waveAcosEl) waveAcosEl.textContent = `acos(y) = ${acosDeg}° (${acosRad.toFixed(3)} rad)`;
+      if (waveAsecEl) waveAsecEl.textContent = `asec(x) = ${asecText}`;
+
+      // show short note when acos(cos θ) differs from θ (principal value)
+      let noteEl = wavePanel.querySelector('#wave-note');
+      if (!noteEl) {
+        noteEl = document.createElement('div');
+        noteEl.id = 'wave-note';
+        noteEl.style.marginTop = '6px';
+        noteEl.style.fontSize = '0.95rem';
+        wavePanel.appendChild(noteEl);
+      }
+      // compute acos(cos(theta)) principal value:
+      const principalDeg = (Math.acos(Math.cos(thetaRad)) * 180 / Math.PI);
+      if (Math.abs(principalDeg - thetaDeg) > 0.5) {
+        noteEl.textContent = `Note: acos(cos θ) returns principal angle ${principalDeg.toFixed(1)}°, not the original θ (${thetaDeg}°) when θ is outside [0°,180°].`;
+      } else {
+        noteEl.textContent = `Note: acos(cos θ) gives ${principalDeg.toFixed(1)}°, matching θ here.`;
+      }
+    }
+
+    waveSlider.addEventListener("input", e => drawWave(parseInt(e.target.value)));
+    drawWave(parseInt(waveSlider.value));
+  })();
+
+  /* === MODE SWITCH === */
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  const basicModeDiv = document.getElementById('basic-mode');
+  const advancedModeDiv = document.getElementById('advanced-mode');
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.mode === 'basic') {
+        if (basicModeDiv) basicModeDiv.style.display = 'block';
+        if (advancedModeDiv) advancedModeDiv.style.display = 'none';
+      } else {
+        if (basicModeDiv) basicModeDiv.style.display = 'none';
+        if (advancedModeDiv) advancedModeDiv.style.display = 'block';
+      }
+    });
+  });
+
+  /* === FUN FACTS FADE LOOP === */
+  const funFacts = document.querySelectorAll('.animated-fact');
+  let currentFactIndex = 0;
+  const fadeTime = 600;
+  const displayTime = 7000;
+  funFacts.forEach(fact => {
+    fact.style.opacity = '0';
+    fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+    fact.style.display = 'none';
+  });
+  function cycleFacts() {
+    funFacts.forEach(f => { f.style.opacity = '0'; f.style.display = 'none'; });
+    const current = funFacts[currentFactIndex];
+    current.style.display = 'block';
+    setTimeout(() => current.style.opacity = '1', 50);
+    setTimeout(() => {
+      current.style.opacity = '0';
+      setTimeout(() => {
+        current.style.display = 'none';
+        currentFactIndex = (currentFactIndex + 1) % funFacts.length;
+        cycleFacts();
+      }, fadeTime);
+    }, displayTime);
+  }
+  if (funFacts.length > 0) cycleFacts();
+
+  /* === THINK & DECIDE === */
+  const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+  const answerDiv = document.getElementById('think-answer');
+  const correctAnswerText = 'B) Python\'s math module has a function for acos but not for asec.';
+  thinkButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      thinkButtons.forEach(b => b.disabled = true);
+      const btnText = btn.textContent.trim();
+      const correctLetter = correctAnswerText.charAt(0);
+      const selectedLetter = btnText.charAt(0);
+      if (selectedLetter === correctLetter) {
+        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+        btn.style.color = 'white';
+        btn.textContent = '✔ ' + btnText;
+      } else {
+        btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+        btn.style.color = 'white';
+        btn.textContent = '✖ ' + btnText;
+        thinkButtons.forEach(b => {
+          if (b.textContent.trim().charAt(0) === correctLetter) {
+            b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+            b.style.color = 'white';
+            b.textContent = '✔ ' + b.textContent.trim();
+          }
+        });
+      }
+      if (answerDiv) answerDiv.style.display = 'block';
+    });
+  });
+
+  /* === PYTHON CODE EDITOR === */
+  const editorElement = document.getElementById("python-editor");
+  if (editorElement) {
+    const editor = CodeMirror(editorElement, {
+      value: `import math\n\nx = 1.1547\nif abs(x) >= 1:\n    angle_rad = math.acos(1/x)\n    angle_deg = math.degrees(angle_rad)\n    print(f"sec⁻¹({x}) = {angle_deg:.2f}° ({angle_rad:.3f} rad)")\nelse:\n    print("Error: Domain of sec⁻¹ is |x| ≥ 1")`,
+      mode: "python",
+      theme: "dracula",
+      lineNumbers: true,
+      tabSize: 4,
+      indentUnit: 4,
+    });
+
+    const runBtn = document.getElementById("run-python");
+    const outputBox = document.getElementById("python-output");
+    if (runBtn) {
+      runBtn.addEventListener("click", async () => {
+        const code = editor.getValue().trim();
+        if (outputBox) {
+          outputBox.textContent = "⏳ Running your Python code...";
+          outputBox.style.color = "#00ffb0";
+        }
+        try {
+          const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              language: "python",
+              version: "3.10.0",
+              files: [{ content: code }],
+            })
+          });
+          const data = await response.json();
+          let outputText = "";
+          if (data.run) {
+            const stdout = data.run.stdout?.trim();
+            const stderr = data.run.stderr?.trim();
+            if (stderr) outputText += "❌ Error:\n" + stderr + "\n\n";
+            if (stdout) outputText += "✅ Output:\n" + stdout;
+            if (!stdout && !stderr) outputText = "⚠️ No output or errors returned.";
+          } else outputText = "⚠️ Unexpected API response.";
+          if (outputBox) {
+            outputBox.textContent = outputText.trim();
+            outputBox.style.color = outputText.includes("Error") ? "#ff6b6b" : "#00ffb0";
+          }
+        } catch (err) {
+          if (outputBox) {
+            outputBox.textContent = "❌ Error running code: " + err.message;
+            outputBox.style.color = "#ff6b6b";
+          }
+        }
+      });
+    }
+  }
+
+  /* === AI REFLECTION FEEDBACK === */
+  const reviewButton = document.getElementById('review-reflection');
+  const reflectionArea = document.querySelector('.reflection-area');
+  const feedbackDiv = document.getElementById('ai-feedback');
+  const feedbackContent = document.getElementById('ai-feedback-content');
+  if (reviewButton) {
+    reviewButton.addEventListener('click', async () => {
+      const reflectionText = reflectionArea.value.trim();
+      if (!reflectionText) {
+        feedbackDiv.style.display = 'block';
+        feedbackContent.textContent = 'Write your thoughts first for AI review!';
+        feedbackContent.style.color = '#ff6b6b';
+        return;
+      }
+      feedbackDiv.style.display = 'block';
+      feedbackContent.textContent = 'Analyzing...';
+      try {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer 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",
+            "X-Title": "Trigonometry Reflection Tool",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "deepseek/deepseek-chat-v3.1:free",
+            messages: [
+              {
+                role: "system",
+                content: "You are a math tutor. Review a student's explanation of secant–cosine relationships using visual simulations. Give clarity rating, strengths, and one improvement in <div> HTML format."
+              },
+              { role: "user", content: `Student explanation: "${reflectionText}"` }
+            ],
+            max_tokens: 150
+          })
+        });
+        const data = await response.json();
+        if (data.choices && data.choices[0]?.message?.content) {
+          let htmlContent = data.choices[0].message.content.trim();
+          htmlContent = htmlContent.replace(/<\｜.*?\｜>/g, '').replace(/\\n/g, '').trim();
+          feedbackContent.innerHTML = htmlContent;
+          feedbackContent.style.color = '#3b82f6';
+        } else {
+          feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+          feedbackContent.style.color = '#f08a5d';
+        }
+      } catch (err) {
+        feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+        feedbackContent.style.color = '#ff6b6b';
+      }
+    });
+  }
+
+  /* === MATHJAX RENDER === */
+  if (window.MathJax) MathJax.typeset();
+});
+</script>
+
+
+
+</body>
+</html>

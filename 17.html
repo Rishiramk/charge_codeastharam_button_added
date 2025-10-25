@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Detectives - Interactive Weather vs. Climate Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --color-error: #ff5656;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .calendar-view {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            max-width: 400px;
+            margin: 0 auto 24px;
+        }
+
+        .calendar-day {
+            padding: 8px;
+            text-align: center;
+            border-radius: 8px;
+            border: 2px solid var(--color-border);
+            background: var(--color-card);
+            font-size: 0.9rem;
+        }
+
+        .calendar-day.active {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .chart-container {
+            max-width: 600px;
+            margin: 24px auto;
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .result-message {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+
+            .calendar-view {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .chart-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🌦️ Weather Detectives</h1>
+                    <p class="card-subtitle">Explore the difference between short-term weather and long-term climate using data analysis.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the fundamental difference between <strong>weather</strong> and <strong>climate</strong>.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Recognize that weather describes short-term atmospheric conditions, while climate represents long-term averages.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Use basic data analysis (calculating an average) to identify a climate indicator from weather data.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            Have you ever noticed that it can be sunny one moment and raining the next? As a "Weather Detective," your mission is to investigate why these daily changes (weather) are so different from the overall pattern you expect in a season (climate). You'll write a simple Python program to simulate a week's worth of temperature readings and calculate the average. This will help you see how individual, fluctuating weather events contribute to a more stable, long-term climate picture. This investigation is based on concepts from Grade 7 Social Science, Chapter 3: Climates of India.
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📈</div>
+                            <p>Imagine a graph. The <strong>weather</strong> is a spiky, jagged line that goes up and down every day, showing the daily high and low temperatures. The <strong>climate</strong> is a much smoother, gently curving line that runs through the middle of the spiky weather data, representing the average temperature over many years. This visual clearly shows weather's variability versus climate's stability.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 4. Simulation Area -->
+                    <div class="card">
+                        <h2 class="card-title">Interactive Simulation</h2>
+                        <div class="simulation-panel">
+                            <div class="calendar-view" id="calendar-view">
+                                <!-- Calendar will be populated by JS -->
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="weather-chart"></canvas>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-primary" id="simulate-btn">🌞 Simulate Next Day</button>
+                                <button class="btn btn-secondary" id="reset-btn">↻ Reset</button>
+                            </div>
+                            <div class="results-panel" id="sim-results">
+                                <h3 style="margin-bottom: 16px; font-weight: 600;">Result</h3>
+                                <p class="result-message" id="result-message">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                            <strong>Input:</strong> Collect a series of daily data points (e.g., temperatures for a week).<br>
+                            <strong>Process Step 1 (Weather):</strong> Recognize that each individual data point represents the <strong>weather</strong> for that specific day.<br>
+                            <strong>Process Step 2 (Climate):</strong> Calculate the average of all the daily data points.<br>
+                            <strong>Process Step 3 (Comparison):</strong> Observe how much the daily weather points vary compared to the stable average.<br>
+                            <strong>Output:</strong> Display both the list of daily weather data and the calculated long-term average, which serves as a <strong>climate indicator</strong>.
+                        </div>
+                    </div>
+                    
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: Daily Weather Data] → [Analyze Fluctuations] & [Calculate Long-Term Average] → [Output: Weather vs. Climate]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input<br><small>(Daily Weather Data)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Process<br><small>(Analyze & Average)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output<br><small>(Weather vs. Climate)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+                    
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;"></div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The output shows that the daily temperatures fluctuate significantly, varying by as much as 6°C (from 27°C to 33°C) within the week. This is <strong>weather</strong>. However, the average temperature, our <strong>climate indicator</strong>, is a stable 30.0°C. This single, stable number represents the general condition for that period, smoothing out the daily chaos.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The output shows that the daily temperatures fluctuate significantly, varying by as much as 6°C (from 27°C to 33°C) within the week. This is <strong>weather</strong>. However, the average temperature, our <strong>climate indicator</strong>, is a stable 30.0°C. This single, stable number represents the general condition for that period, smoothing out the daily chaos.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+                    
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> If today's temperature is 35°C and tomorrow's forecast is 22°C, is this an example of climate change?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) Yes, because the temperature changed.</button>
+                            <button class="btn btn-secondary">B) No, because this is a short-term fluctuation, which is defined as weather.</button>
+                            <button class="btn btn-secondary">C) Maybe, it depends on the season.</button>
+                        </div>
+                        <div id="think-answer" style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> B) No, because this is a short-term fluctuation, which is defined as weather. Climate change refers to significant changes in the long-term averages (over 30+ years), not day-to-day variations.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of it like this: <strong>Weather</strong> is your <code>mood</code>. It can change quickly—you might be happy in the morning, stressed in the afternoon, and relaxed in the evening. <strong>Climate</strong> is your <code>personality</code>. It's your overall disposition, which is much more stable over the long term. Even if you have a bad day (a weather event), it doesn't change your fundamental personality (your climate).
+                        </p>
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> Confusing a single extreme weather event (like a severe heatwave or a blizzard) with climate change. While climate change can influence the frequency and intensity of such events, a single event on its own is still weather.
+                        </div>
+                    </div>
+                    
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">The distinction is based on the <strong>timescale of observation</strong>.</p>
+                        <div class="formula-box">Climate = Average(Weather<sub>Day1</sub>, Weather<sub>Day2</sub>, ..., Weather<sub>Day10950+</sub>)</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>Weather:</strong> The state of the atmosphere at a specific time and place. It includes variables like temperature, humidity, wind speed, and precipitation measured over minutes, hours, or days.<br>
+                            <strong>Climate:</strong> The long-term average of weather in a particular location. Meteorologists use a standard period of <strong>30 years</strong> of data to define a region's climate.
+                        </p>
+                    </div>
+                    
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>Confusing a single extreme weather event (like a severe heatwave or a blizzard) with climate change. While climate change can influence the frequency and intensity of such events, a single event on its own is still weather.</li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>A great way to remember the difference is the saying: "<strong>Climate is what you expect, weather is what you get.</strong>" Another one is: "<strong>Climate tells you what clothes to buy, weather tells you what clothes to wear.</strong>"</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            Cities often create "urban heat islands," where temperatures are consistently a few degrees warmer than the surrounding rural areas. Is this phenomenon an aspect of the city's weather or its climate? Why?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🌾</div>
+                                <h4>Weather Forecasting</h4>
+                                <p>Helps farmers decide when to plant or harvest, allows airlines to plan flight paths, and helps you decide if you need an umbrella today.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🏛️</div>
+                                <h4>Climate Science</h4>
+                                <p>Helps engineers design buildings and bridges to withstand the region's typical conditions, allows governments to plan for water resource management, and informs policy on global warming.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>WMO Standard:</strong> The World Meteorological Organization (WMO) is the agency that sets the standard of using a 30-year period to define climate "normals."
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Extreme Weather:</strong> The place with the most variable weather in the world is often cited as Browning, Montana, where the temperature once dropped 56°C (from 7°C to -49°C) in just 24 hours in 1916.
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>Planetary Weather:</strong> Even other planets have weather! Mars has dust storms that can cover the entire planet, and Jupiter has a storm, the Great Red Spot, that has been raging for hundreds of years.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Theme Toggle ---
+            const themeToggleCard = document.getElementById('theme-toggle-card');
+            const themeIcon = document.getElementById('theme-icon');
+            const root = document.documentElement;
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            root.setAttribute('data-theme', savedTheme);
+            themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            themeToggleCard.addEventListener('click', () => {
+                const currentTheme = root.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', newTheme);
+                themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // --- DOM elements ---
+            const simulateBtn = document.getElementById('simulate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultMessage = document.getElementById('result-message');
+            const calendarView = document.getElementById('calendar-view');
+            const weatherChartCanvas = document.getElementById('weather-chart');
+
+            // --- Chart.js Setup ---
+            const weatherData = {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'Daily Weather (°C)',
+                        data: [],
+                        borderColor: '#ff6b6b',
+                        backgroundColor: 'rgba(255, 107, 107, 0.5)',
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 8
+                    },
+                    {
+                        label: 'Climate Average (°C)',
+                        data: [],
+                        borderColor: '#00c853',
+                        backgroundColor: 'rgba(0, 200, 83, 0.5)',
+                        fill: false,
+                        borderDash: [5, 5],
+                        pointRadius: 0
+                    }
+                ]
+            };
+
+            const weatherChart = new Chart(weatherChartCanvas, {
+                type: 'line',
+                data: weatherData,
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Day of May', color: '#0b2545' },
+                            grid: { borderColor: '#e3f2fd' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Temperature (°C)', color: '#0b2545' },
+                            grid: { borderColor: '#e3f2fd' },
+                            min: 20,
+                            max: 40
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#0b2545' } },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+
+            // --- Simulation State ---
+            let currentDay = 0;
+            const dailyTemps = [];
+            const maxDays = 31;
+
+            // --- Populate Calendar ---
+            function populateCalendar() {
+                calendarView.innerHTML = '';
+                for (let i = 1; i <= maxDays; i++) {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.classList.add('calendar-day');
+                    dayDiv.textContent = i;
+                    if (i <= currentDay) {
+                        dayDiv.classList.add('active');
+                        dayDiv.textContent = dailyTemps[i - 1] ? `${i}: ${dailyTemps[i - 1]}°C` : i;
+                    }
+                    calendarView.appendChild(dayDiv);
+                }
+            }
+
+            // --- Simulate Next Day ---
+            function simulateNextDay() {
+                if (currentDay >= maxDays) {
+                    resultMessage.textContent = '✅ Simulation complete! Observe the weather fluctuations vs. stable climate average.';
+                    resultMessage.style.color = '#00c853';
+                    simulateBtn.disabled = true;
+                    return;
+                }
+
+                // Generate random temperature between 25°C and 35°C
+                const temp = Math.floor(Math.random() * 11) + 25;
+                dailyTemps.push(temp);
+                currentDay++;
+
+                // Update calendar
+                populateCalendar();
+
+                // Update chart
+                weatherData.labels.push(`Day ${currentDay}`);
+                weatherData.datasets[0].data.push(temp);
+
+                // Calculate and update average
+                const avg = dailyTemps.length ? dailyTemps.reduce((sum, t) => sum + t, 0) / dailyTemps.length : 0;
+                weatherData.datasets[1].data.push(avg);
+
+                // Ensure climate average line spans all days
+                while (weatherData.datasets[1].data.length < weatherData.labels.length) {
+                    weatherData.datasets[1].data.push(avg);
+                }
+
+                weatherChart.update();
+
+                // Update result message
+                resultMessage.textContent = `Day ${currentDay}: ${temp}°C (Weather) | Current Climate Average: ${avg.toFixed(1)}°C`;
+                resultMessage.style.color = '#00c853';
+            }
+
+            // --- Reset Simulation ---
+            function resetSimulation() {
+                currentDay = 0;
+                dailyTemps.length = 0;
+                weatherData.labels.length = 0;
+                weatherData.datasets[0].data.length = 0;
+                weatherData.datasets[1].data.length = 0;
+                weatherChart.update();
+                populateCalendar();
+                resultMessage.textContent = '-';
+                resultMessage.style.color = 'inherit';
+                simulateBtn.disabled = false;
+            }
+
+            // --- Event Listeners ---
+            simulateBtn.addEventListener('click', simulateNextDay);
+            resetBtn.addEventListener('click', resetSimulation);
+
+            // --- Initial Setup ---
+            populateCalendar();
+
+            // --- Mode buttons ---
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const basicModeDiv = document.getElementById('basic-mode');
+            const advancedModeDiv = document.getElementById('advanced-mode');
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (btn.dataset.mode === 'basic') {
+                        basicModeDiv.style.display = 'block';
+                        advancedModeDiv.style.display = 'none';
+                    } else {
+                        basicModeDiv.style.display = 'none';
+                        advancedModeDiv.style.display = 'block';
+                    }
+                });
+            });
+
+            // --- Fun facts fade loop animation ---
+            const funFacts = document.querySelectorAll('.animated-fact');
+            let currentIndex = 0;
+            const fadeTime = 600;
+            const displayTime = 7000;
+
+            funFacts.forEach(fact => {
+                fact.style.opacity = '0';
+                fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+                fact.style.display = 'none';
+            });
+
+            function cycleFacts() {
+                funFacts.forEach(f => {
+                    f.style.opacity = '0';
+                    f.style.display = 'none';
+                });
+
+                const current = funFacts[currentIndex];
+                current.style.display = 'block';
+                setTimeout(() => current.style.opacity = '1', 50);
+
+                setTimeout(() => {
+                    current.style.opacity = '0';
+                    setTimeout(() => {
+                        current.style.display = 'none';
+                        currentIndex = (currentIndex + 1) % funFacts.length;
+                        cycleFacts();
+                    }, fadeTime);
+                }, displayTime);
+            }
+
+            if (funFacts.length > 0) cycleFacts();
+
+            // --- Think & Decide interactive answers ---
+            const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+            const answerDiv = document.getElementById('think-answer');
+            const correctAnswerText = 'B) No, because this is a short-term fluctuation, which is defined as weather.';
+
+            thinkButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    thinkButtons.forEach(b => b.disabled = true);
+                    const btnText = btn.textContent.trim();
+                    const correctLetter = correctAnswerText.charAt(0);
+                    const selectedLetter = btnText.charAt(0);
+                    if (selectedLetter === correctLetter) {
+                        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✔ ' + btnText;
+                    } else {
+                        btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✖ ' + btnText;
+                        thinkButtons.forEach(b => {
+                            if (b.textContent.trim().charAt(0) === correctLetter) {
+                                b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                                b.style.color = 'white';
+                                b.textContent = '✔ ' + b.textContent.trim();
+                            }
+                        });
+                    }
+                    answerDiv.style.display = 'block';
+                });
+            });
+
+            // --- CodeMirror Editor for Python ---
+            const editorElement = document.getElementById("python-editor");
+            if (editorElement) {
+                const editor = CodeMirror(editorElement, {
+                    value: `# 🌦️ Weather Detectives: Analyzing a week's temperature
+
+# A list representing the daily maximum temperatures for a week (Weather)
+daily_temps = [32, 30, 29, 31, 33, 28, 27]
+
+# Calculate the average temperature for the period (a Climate indicator)
+average_temp = sum(daily_temps) / len(daily_temps)
+
+print(f"Daily Temperatures (Weather): {daily_temps}")
+print(f"Average Temperature for the period (Climate Indicator): {average_temp:.1f}°C")`,
+                    mode: "python",
+                    theme: "dracula",
+                    lineNumbers: true,
+                    tabSize: 4,
+                    indentUnit: 4,
+                });
+
+                const runBtn = document.getElementById("run-python");
+                const outputBox = document.getElementById("python-output");
+
+                runBtn.addEventListener("click", async () => {
+                    const code = editor.getValue().trim();
+                    outputBox.textContent = "⏳ Running your Python code...";
+                    outputBox.style.color = "#00ffb0";
+
+                    try {
+                        const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                language: "python",
+                                version: "3.10.0",
+                                files: [{ content: code }],
+                                stdin: ""
+                            })
+                        });
+                        const data = await response.json();
+
+                        let outputText = "";
+                        if (data.run) {
+                            const stdout = data.run.stdout?.trim();
+                            const stderr = data.run.stderr?.trim();
+
+                            if (stderr) {
+                                outputText += "❌ Error:\n" + stderr + "\n\n";
+                            }
+                            if (stdout) {
+                                outputText += "✅ Output:\n" + stdout;
+                            }
+
+                            if (!stdout && !stderr) {
+                                outputText = "⚠️ No output or errors returned.";
+                            }
+                        } else {
+                            outputText = "⚠️ Unexpected API response.";
+                        }
+
+                        outputBox.textContent = outputText.trim();
+                        if (outputText.includes("Error") || outputText.includes("Traceback")) {
+                            outputBox.style.color = "#ff6b6b";
+                        } else {
+                            outputBox.style.color = "#00ffb0";
+                        }
+                    } catch (err) {
+                        outputBox.textContent = "❌ Error running code: " + err.message;
+                        outputBox.style.color = "#ff6b6b";
+                    }
+                });
+            }
+
+            // --- AI Reflection Feedback ---
+            const reviewButton = document.getElementById('review-reflection');
+            const reflectionArea = document.querySelector('.reflection-area');
+            const feedbackDiv = document.getElementById('ai-feedback');
+            const feedbackContent = document.getElementById('ai-feedback-content');
+
+            reviewButton.addEventListener('click', async () => {
+                const reflectionText = reflectionArea.value.trim();
+
+                if (!reflectionText) {
+                    feedbackDiv.style.display = 'block';
+                    feedbackContent.textContent = 'Write your thoughts first for AI review!';
+                    feedbackContent.style.color = '#ff6b6b';
+                    return;
+                }
+
+                feedbackDiv.style.display = 'block';
+                feedbackContent.textContent = 'Analyzing...';
+
+                try {
+                    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer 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",
+                            "X-Title": "Weather Detectives Reflection Tool",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: "deepseek/deepseek-chat-v3.1:free",
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: "You are a social science tutor. Review a student's explanation of whether urban heat islands are an aspect of a city's weather or climate and why (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+                                },
+                                {
+                                    role: "user",
+                                    content: `Student explanation: "${reflectionText}"`
+                                }
+                            ],
+                            max_tokens: 150
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.choices && data.choices[0]?.message?.content) {
+                        let htmlContent = data.choices[0].message.content.trim();
+                        htmlContent = htmlContent
+                            .replace(/<\｜.*?\｜>/g, '')
+                            .replace(/\\n/g, '')
+                            .trim();
+                        feedbackContent.innerHTML = htmlContent;
+                        feedbackContent.style.color = '#3b82f6';
+                    } else {
+                        feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+                        feedbackContent.style.color = '#f08a5d';
+                    }
+                } catch (err) {
+                    feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+                    feedbackContent.style.color = '#ff6b6b';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

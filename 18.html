@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar String Analyzer - Interactive Physics Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --color-error: #ff5656;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .control-item input[type="range"] {
+            width: 100%;
+            max-width: 500px;
+            cursor: pointer;
+        }
+
+        .control-item span {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-left: 8px;
+        }
+
+        .string-animation {
+            width: 100%;
+            max-width: 500px;
+            height: 100px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            margin: 24px auto;
+            position: relative;
+            overflow: hidden;
+            background: var(--color-card);
+        }
+
+        .string-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--color-primary);
+        }
+
+        .wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .result-message {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        .btn-harmonic.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+        }
+
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .visual-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .harmonic-diagram {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            justify-content: center;
+        }
+
+        .harmonic-diagram span {
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+
+            .control-item input[type="range"] {
+                max-width: 100%;
+            }
+
+            .string-animation {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🎸 Guitar String Analyzer</h1>
+                    <p class="card-subtitle">Use physics formulas and Python to calculate the harmonic frequencies of a
+                        vibrating string.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the formulas for <strong>wave speed</strong> on a string and
+                                    <strong>harmonic frequencies</strong>.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Apply the formulas to a real-world example of a musical instrument.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Use Python's <code>math</code> module and <code>for</code> loops to automate
+                                    physics calculations.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            A musician, Neha, is tuning her guitar. She's curious about the physics behind the different
+                            notes. Her brother, Arjun, suggests they write a Python program to analyze the string's
+                            properties. Given the string's length, tension, and mass per unit length, their mission is
+                            to calculate the speed of the wave on the string and then determine the frequencies of the
+                            first three <strong>harmonics</strong> (the fundamental note and its first two overtones).
+                            This project relates to concepts from Grade 11 Physics, Chapter 14: Waves.
+                            <p style="margin-top: 16px;"><strong>Given Parameters:</strong></p>
+                            <ul style="margin-left: 24px;">
+                                <li><strong>Length (L):</strong> 0.6 m</li>
+                                <li><strong>Tension (T):</strong> 90 N</li>
+                                <li><strong>Mass per unit length (μ):</strong> 0.005 kg/m</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">🎶</div>
+                            <p>This diagram shows a string vibrating at its first three harmonic modes.</p>
+                            <div class="visual-diagram">
+                                <div class="harmonic-diagram"><span>Harmonic 1 (n=1): Single loop (Fundamental)</span>
+                                </div>
+                                <div class="harmonic-diagram"><span>Harmonic 2 (n=2): Two loops</span></div>
+                                <div class="harmonic-diagram"><span>Harmonic 3 (n=3): Three loops</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Simulation Area -->
+                    <div class="card">
+                        <h2 class="card-title">Interactive Simulation</h2>
+                        <div class="simulation-panel">
+                            <div class="controls-group">
+                                <div class="control-item">
+                                    <label>Tension (N): <span id="tension-value">90</span></label>
+                                    <input type="range" id="tension-slider" min="50" max="150" value="90">
+                                </div>
+                                <div class="control-item">
+                                    <label>Length (m): <span id="length-value">0.6</span></label>
+                                    <input type="range" id="length-slider" min="0.3" max="1.0" value="0.6" step="0.1">
+                                </div>
+                                <div class="control-item">
+                                    <label>Linear Density (kg/m): <span id="density-value">0.005</span></label>
+                                    <input type="range" id="density-slider" min="0.002" max="0.01" value="0.005"
+                                        step="0.001">
+                                </div>
+                            </div>
+                            <!-- Wave Speed Indicator & Explanation -->
+                            <div class="control-summary"
+                                style="max-width:520px; margin:12px auto 0; text-align:center;">
+                                <div id="wave-speed-label"
+                                    style="font-weight:700; margin-bottom:8px; color:var(--color-text);">Wave Speed: --
+                                    m/s</div>
+                                <div id="wave-speed-bar-wrap"
+                                    style="background: linear-gradient(90deg, rgba(3,169,244,0.08), rgba(3,169,244,0.04)); border-radius:12px; padding:8px;">
+                                    <div id="wave-speed-bar"
+                                        style="height:18px; width:0%; background: linear-gradient(90deg, #4facfe, #00f2fe); border-radius:10px; box-shadow: 0 4px 12px rgba(79,172,254,0.12); position:relative; overflow:visible;">
+                                    </div>
+                                    <!-- tick markers inside the bar (like a thermometer) -->
+                                    <div id="wave-speed-ticks" style="position:relative; height:18px; margin-top:6px;">
+                                        <div
+                                            style="position:absolute; left:33.333%; transform:translateX(-50%); font-size:11px; color:#065279;">
+                                            100</div>
+                                        <div
+                                            style="position:absolute; left:50%; transform:translateX(-50%); font-size:11px; color:#065279;">
+                                            150</div>
+                                        <div
+                                            style="position:absolute; left:66.666%; transform:translateX(-50%); font-size:11px; color:#065279;">
+                                            200</div>
+                                        <div
+                                            style="position:absolute; left:83.333%; transform:translateX(-50%); font-size:11px; color:#065279;">
+                                            250</div>
+                                        <div
+                                            style="position:absolute; left:100%; transform:translateX(-50%); font-size:11px; color:#065279;">
+                                            300</div>
+                                    </div>
+                                </div>
+                                <div id="explanation-box"
+                                    style="margin-top:12px; background: linear-gradient(135deg, rgba(3,169,244,0.06), rgba(3,169,244,0.02)); border-radius:12px; padding:12px 16px; color:#07304a; font-weight:600;">
+                                    Adjust parameters to see how the wave behaves. Helpful hints will appear here.
+                                </div>
+                            </div>
+                            <div class="string-animation" id="string-animation">
+                                <div class="string-line"></div>
+                                <canvas id="wave-canvas" class="wave"></canvas>
+                            </div>
+                            <!-- Harmonic Explorer Chart -->
+                            <div id="harmonic-explorer"
+                                style="max-width:500px; height:140px; margin:16px auto 32px; padding-bottom:12px; text-align:center; position:relative;">
+                                <h4 style="margin-bottom:8px; font-weight:600;">Harmonic Explorer</h4>
+                                <canvas id="harmonic-chart" style="width:100%; height:130px; display:block;"></canvas>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-primary btn-harmonic active" data-harmonic="1">Harmonic
+                                    1</button>
+                                <button class="btn btn-primary btn-harmonic" data-harmonic="2">Harmonic 2</button>
+                                <button class="btn btn-primary btn-harmonic" data-harmonic="3">Harmonic 3</button>
+                                <button class="btn btn-secondary" id="reset-btn">↻ Reset</button>
+                            </div>
+                            <div class="results-panel" id="sim-results">
+                                <h3 style="margin-bottom: 16px; font-weight: 600;">Result</h3>
+                                <p class="result-message" id="result-message">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                             <strong>Input:</strong> Define the physical properties of the string: Tension (T), mass per unit length (μ), and Length (L).<br>
+                            <strong>Process Step 1:</strong> Calculate the wave speed on the string using the formula <code>v = sqrt(T/μ)</code>.<br>
+                            <strong>Process Step 2:</strong> Use a <code>for</code> loop to iterate through the first three harmonic numbers (n = 1, 2, 3).<br>
+                            <strong>Process Step 3:</strong> Inside the loop, calculate the frequency for the current harmonic <code>n</code> using the formula <code>f_n = (n*v)/(2*L)</code>.<br>
+                            <strong>Output:</strong> Print the calculated frequency for each harmonic, formatted to two decimal places.
+                        </div>
+                    </div>
+
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: T, μ, L] → [Calculate Wave Speed v] → [Loop n=1 to 3: Calculate Frequency fₙ] →
+                                [Output: Harmonic Frequencies]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div
+                                    style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input<br><small>(T, μ, L)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div
+                                    style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Process<br><small>(Wave Speed & Frequencies)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div
+                                    style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output<br><small>(Harmonic Frequencies)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;">
+                        </div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The harmonic frequencies are perfect integer multiples of the first harmonic (the
+                            fundamental frequency). Harmonic 2 (223.61 Hz) is exactly <strong>2 times</strong> Harmonic
+                            1 (111.80 Hz). Harmonic 3 (335.41 Hz) is exactly <strong>3 times</strong> Harmonic 1. This
+                            relationship is what gives a musical note its characteristic set of overtones, contributing
+                            to its unique sound or <strong>timbre</strong>.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The harmonic frequencies are perfect integer multiples of the first harmonic (the
+                                fundamental frequency). Harmonic 2 (223.61 Hz) is exactly <strong>2 times</strong>
+                                Harmonic 1 (111.80 Hz). Harmonic 3 (335.41 Hz) is exactly <strong>3 times</strong>
+                                Harmonic 1. This relationship is what gives a musical note its characteristic set of
+                                overtones, contributing to its unique sound or <strong>timbre</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet"
+                        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet"
+                        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script
+                        src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> If you increase the tension (T) on the guitar string,
+                            what will happen to its fundamental frequency?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) The frequency will decrease.</button>
+                            <button class="btn btn-secondary">B) The frequency will stay the same.</button>
+                            <button class="btn btn-secondary">C) The frequency will increase.</button>
+                        </div>
+                        <div id="think-answer"
+                            style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> C) The frequency will increase. Increasing the tension makes the
+                            wave speed higher, and since frequency is directly proportional to wave speed, the frequency
+                            also increases. This is exactly what a musician does when they tighten a string to make the
+                            pitch higher.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of a guitar string like a <strong>jump rope</strong> tied between two posts.
+                            <strong>Tension (T)</strong> is <code>how tightly you pull the rope</code>. A tighter rope
+                            moves faster when you flick it. <strong>Linear Density (μ)</strong> is
+                            <code>how heavy the rope is</code>. A lighter rope is much easier to move fast than a heavy
+                            one. <strong>Length (L)</strong> is the <code>length of the rope</code>. To get a high
+                            frequency (a high-pitched note), you need a wave that travels fast. The formula tells us
+                            this happens with a string that is <strong>tight (high T)</strong> and <strong>light (low
+                                μ)</strong>.
+                        </p>
+                        <div
+                            style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> Using inconsistent units. For this formula to work,
+                            tension must be in Newtons (N), length in meters (m), and linear density in kilograms per
+                            meter (kg/m).
+                        </div>
+                    </div>
+
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">This program is built on two fundamental formulas from wave
+                            mechanics:</p>
+                        <div class="formula-box">v = sqrt(T/μ)<br>fₙ = (n*v)/(2*L)</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>Wave Speed on a String:</strong> The speed (v) of a transverse wave on a string is
+                            determined by the string's tension (T) and its mass per unit length, or linear density
+                            (μ).<br>
+                            <strong>Harmonic Frequencies:</strong> For a string fixed at both ends, the allowed
+                            frequencies (fₙ) are quantized, meaning they can only take on discrete values called
+                            harmonics. They depend on the harmonic number (n), the wave speed (v), and the string length
+                            (L).
+                        </p>
+                    </div>
+
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>Using inconsistent units. For this formula to work, tension must be in Newtons
+                                        (N), length in meters (m), and linear density in kilograms per meter (kg/m).
+                                    </li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>The first harmonic (n=1) is called the <strong>fundamental frequency</strong>
+                                        and determines the pitch of the note we hear most clearly. All higher harmonics
+                                        (n > 1) are called <strong>overtones</strong>. The unique combination and
+                                        intensity of these overtones create the instrument's specific sound, known as
+                                        its <strong>timbre</strong>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            A guitar has six strings of the same length. When you play them "open" (without pressing any
+                            frets), they each produce a different fundamental note. Based on the formulas, how is this
+                            possible? What physical property must be different for each string?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🌉</div>
+                                <h4>Structural Engineering</h4>
+                                <p>Engineers must calculate the natural resonant frequencies of bridges and buildings to
+                                    ensure they don't collapse due to winds or earthquakes that might match those
+                                    frequencies.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">📡</div>
+                                <h4>Telecommunications</h4>
+                                <p>The principles apply to how signals travel along transmission lines and in optical
+                                    fibers.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🔦</div>
+                                <h4>Lasers</h4>
+                                <p>A laser cavity creates a standing wave of light between two mirrors, similar to a
+                                    standing wave on a string.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🌍</div>
+                                <h4>Seismology</h4>
+                                <p>Analyzing standing seismic waves in the Earth's crust helps scientists understand the
+                                    planet's interior structure.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Fretting a String:</strong> When a guitarist presses a finger down on a
+                                    fret, they are effectively shortening the vibrating length (L) of the string.
+                                    According to the formula, decreasing L causes the frequency (fₙ) to increase,
+                                    producing a higher-pitched note.
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Resonance:</strong> Resonance is the phenomenon where a vibrating system
+                                    (like a guitar string) can cause another object (like the wooden body of the guitar)
+                                    to oscillate with greater amplitude at a specific frequency. This is what makes an
+                                    acoustic guitar loud.
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>Octaves:</strong> The musical concept of an "octave" corresponds directly to
+                                    physics: a note that is one octave higher has exactly double the frequency of the
+                                    original note. This is the same as moving from the first harmonic to the second
+                                    harmonic.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Theme Toggle ---
+            const themeToggleCard = document.getElementById('theme-toggle-card');
+            const themeIcon = document.getElementById('theme-icon');
+            const root = document.documentElement;
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            root.setAttribute('data-theme', savedTheme);
+            themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            themeToggleCard.addEventListener('click', () => {
+                const currentTheme = root.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', newTheme);
+                themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // --- DOM elements ---
+            const tensionSlider = document.getElementById('tension-slider');
+            const lengthSlider = document.getElementById('length-slider');
+            const densitySlider = document.getElementById('density-slider');
+            const tensionValue = document.getElementById('tension-value');
+            const lengthValue = document.getElementById('length-value');
+            const densityValue = document.getElementById('density-value');
+            const harmonicButtons = document.querySelectorAll('.btn-harmonic');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultMessage = document.getElementById('result-message');
+            const waveCanvas = document.getElementById('wave-canvas');
+            const waveCtx = waveCanvas.getContext('2d');
+
+            // --- Simulation State ---
+            let tension = parseFloat(tensionSlider.value);
+            let length = parseFloat(lengthSlider.value);
+            let density = parseFloat(densitySlider.value);
+            let harmonic = 1;
+            // color map for harmonics (1: blue, 2: green, 3: red)
+            const harmonicColors = {
+                1: 'rgba(66,133,244,1)', // blue
+                2: 'rgba(52,199,89,1)',  // green
+                3: 'rgba(234,67,53,1)'   // red
+            };
+
+            // particles at nodes (fixed) and antinodes (moving)
+            let particles = [];
+            let flashAlpha = 0;
+            let lastHarmonic = harmonic;
+            let harmonicChart = null;
+            // Wave speed UI elements
+            const waveSpeedLabel = document.getElementById('wave-speed-label');
+            const waveSpeedBar = document.getElementById('wave-speed-bar');
+            const explanationBox = document.getElementById('explanation-box');
+
+            // remember previous values to create contextual hints
+            let prevTension = tension;
+            let prevLength = length;
+            let prevDensity = density;
+
+            // --- Update Slider Values ---
+            function updateSliderValues() {
+                tensionValue.textContent = tensionSlider.value;
+                lengthValue.textContent = lengthSlider.value;
+                densityValue.textContent = densitySlider.value;
+                tension = parseFloat(tensionSlider.value);
+                length = parseFloat(lengthSlider.value);
+                density = parseFloat(densitySlider.value);
+                updateSimulation();
+            }
+
+            tensionSlider.addEventListener('input', updateSliderValues);
+            lengthSlider.addEventListener('input', updateSliderValues);
+            densitySlider.addEventListener('input', updateSliderValues);
+
+            // --- Harmonic Buttons ---
+            harmonicButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    harmonicButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const newH = parseInt(btn.dataset.harmonic);
+                    if (newH !== harmonic) {
+                        // trigger brief flash
+                        flashAlpha = 1.0;
+                        lastHarmonic = harmonic;
+                    }
+                    harmonic = newH;
+                    createParticlesForHarmonic();
+                    updateSimulation();
+                });
+            });
+
+            // --- Reset Simulation ---
+            function resetSimulation() {
+                tensionSlider.value = 90;
+                lengthSlider.value = 0.6;
+                densitySlider.value = 0.005;
+                harmonicButtons.forEach(btn => btn.classList.remove('active'));
+                harmonicButtons[0].classList.add('active');
+                harmonic = 1;
+                updateSliderValues();
+                createParticlesForHarmonic();
+                updateChart();
+            }
+
+            resetBtn.addEventListener('click', resetSimulation);
+
+            // --- Calculate Frequencies ---
+            function calculateFrequencies() {
+                const waveSpeed = Math.sqrt(tension / density);
+                const frequency = (harmonic * waveSpeed) / (2 * length);
+                return { waveSpeed, frequency };
+            }
+
+            // --- String Animation ---
+            function animateString() {
+                const { waveSpeed, frequency } = calculateFrequencies();
+                waveCanvas.width = waveCanvas.parentElement.offsetWidth;
+                waveCanvas.height = waveCanvas.parentElement.offsetHeight;
+
+                const width = waveCanvas.width;
+                const height = waveCanvas.height;
+                // base amplitude in pixels (scaled by harmonic and tension)
+                const baseAmplitude = height / 6;
+                const amplitude = baseAmplitude * (1 + Math.min(1, (waveSpeed / 200)) * 0.6);
+                const time = Date.now() / 1000;
+
+                waveCtx.clearRect(0, 0, width, height);
+                // dynamic color based on harmonic
+                const color = harmonicColors[harmonic] || '#ff6b6b';
+                // simulate 'energy' for glow (normalize waveSpeed)
+                const energyNorm = Math.tanh(waveSpeed / 150);
+                waveCtx.save();
+                waveCtx.beginPath();
+                waveCtx.strokeStyle = color;
+                waveCtx.lineWidth = 2 + 2 * energyNorm;
+                waveCtx.shadowBlur = 8 + energyNorm * 30;
+                // reduce alpha slightly for shadow
+                waveCtx.shadowColor = color.replace(/,\s*1\)$/, ', 0.9)');
+
+                for (let x = 0; x < width; x++) {
+                    const normalizedX = (x / width) * 2 * Math.PI * harmonic;
+                    const y = height / 2 + amplitude * Math.sin(normalizedX) * Math.cos(2 * Math.PI * frequency * time);
+                    if (x === 0) {
+                        waveCtx.moveTo(x, y);
+                    } else {
+                        waveCtx.lineTo(x, y);
+                    }
+                }
+
+                waveCtx.stroke();
+
+                // flash effect when harmonic changes
+                if (flashAlpha > 0) {
+                    waveCtx.globalCompositeOperation = 'lighter';
+                    waveCtx.strokeStyle = 'rgba(255,255,255,' + (0.6 * flashAlpha) + ')';
+                    waveCtx.lineWidth = 4 + 10 * flashAlpha;
+                    waveCtx.shadowBlur = 20 * flashAlpha;
+                    waveCtx.stroke();
+                    waveCtx.globalCompositeOperation = 'source-over';
+                    flashAlpha -= 0.02; // fade
+                    if (flashAlpha < 0) flashAlpha = 0;
+                }
+
+                waveCtx.restore();
+
+                // draw particles at nodes and antinodes
+                drawParticles(width, height, amplitude, frequency, time);
+
+                requestAnimationFrame(animateString);
+            }
+
+            // --- Particles (nodes & antinodes) ---
+            function createParticlesForHarmonic() {
+                particles = [];
+                const canvasWidth = waveCanvas.parentElement.offsetWidth;
+                // nodes at x = k * (width / harmonic)
+                for (let k = 0; k <= harmonic; k++) {
+                    particles.push({
+                        type: 'node',
+                        xNorm: k / harmonic,
+                        size: 3 + (k % 2 === 0 ? 0 : 1)
+                    });
+                }
+                // antinodes at midpoints between nodes
+                for (let k = 0; k < harmonic; k++) {
+                    particles.push({
+                        type: 'antinode',
+                        xNorm: (k + 0.5) / harmonic,
+                        size: 4
+                    });
+                }
+            }
+
+            function drawParticles(width, height, amplitude, frequency, time) {
+                particles.forEach(p => {
+                    const x = Math.floor(p.xNorm * width);
+                    const normalizedX = (p.xNorm) * 2 * Math.PI * harmonic;
+                    let y = height / 2;
+                    if (p.type === 'antinode') {
+                        // antinodes oscillate with the local wave displacement
+                        y = height / 2 + amplitude * Math.sin(normalizedX) * Math.cos(2 * Math.PI * frequency * time);
+                    } else {
+                        // nodes stay near center but can have tiny micro-oscillation
+                        y = height / 2 + Math.sin(time * 4 + normalizedX) * 1.5;
+                    }
+
+                    // draw glow
+                    waveCtx.save();
+                    const baseColor = harmonicColors[harmonic] || 'rgba(255,107,107,1)';
+                    waveCtx.fillStyle = baseColor;
+                    waveCtx.beginPath();
+                    waveCtx.shadowBlur = p.type === 'antinode' ? 14 : 8;
+                    waveCtx.shadowColor = baseColor;
+                    waveCtx.arc(x, y, p.size, 0, Math.PI * 2);
+                    waveCtx.fill();
+                    waveCtx.restore();
+                });
+            }
+
+            // --- Update Simulation ---
+            function updateSimulation() {
+                const { waveSpeed, frequency } = calculateFrequencies();
+                resultMessage.textContent = `Wave Speed: ${waveSpeed.toFixed(2)} m/s | Harmonic ${harmonic} Frequency: ${frequency.toFixed(2)} Hz`;
+                resultMessage.style.color = '#00c853';
+
+                // --- Update Wave Speed Indicator ---
+                waveSpeedLabel.textContent = `Wave Speed: ${waveSpeed.toFixed(2)} m/s`;
+                // normalize waveSpeed to a reasonable range for bar (0..300 m/s typical)
+                const norm = Math.max(0, Math.min(1, waveSpeed / 300));
+                waveSpeedBar.style.width = (norm * 100).toFixed(2) + '%';
+                // (no inner numeric label shown inside the bar)
+
+                // --- Update Explanation Box ---
+                const hints = [];
+                if (tension > prevTension) hints.push('Increasing Tension increases wave speed and frequency.');
+                else if (tension < prevTension) hints.push('Decreasing Tension decreases wave speed and frequency.');
+
+                if (length > prevLength) hints.push('Increasing Length decreases frequency.');
+                else if (length < prevLength) hints.push('Decreasing Length increases frequency.');
+
+                if (density > prevDensity) hints.push('Increasing Linear Density decreases wave speed and frequency.');
+                else if (density < prevDensity) hints.push('Decreasing Linear Density increases wave speed and frequency.');
+
+                // if no change (e.g., initial load) provide a neutral helpful message
+                if (hints.length === 0) {
+                    explanationBox.textContent = 'Adjust tension, length, or density to explore how they affect the wave.';
+                } else {
+                    explanationBox.textContent = hints.join(' ');
+                }
+
+                // store previous values for next update
+                prevTension = tension;
+                prevLength = length;
+                prevDensity = density;
+
+                updateChart();
+                // ensure animation loop is running (animateString uses rAF)
+                // animateString is self-scheduling, make sure particles exist
+                if (!particles || particles.length === 0) createParticlesForHarmonic();
+            }
+
+            // --- Initial Animation ---
+            // initialize particles, chart, and start animation
+            createParticlesForHarmonic();
+            // --- Chart.js: Harmonic Explorer ---
+            function initChart() {
+                const ctx = document.getElementById('harmonic-chart').getContext('2d');
+                harmonicChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Fundamental', '2nd Harmonic', '3rd Harmonic'],
+                        datasets: [{
+                            label: 'Frequency (Hz)',
+                            data: [0, 0, 0],
+                            backgroundColor: [
+                                harmonicColors[1],
+                                harmonicColors[2],
+                                harmonicColors[3]
+                            ],
+                            borderColor: ['#0b2545', '#0b2545', '#0b2545'],
+                            borderWidth: 1,
+                            barThickness: 28,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        aspectRatio: 2.5,
+                        layout: { padding: { top: 6, bottom: 18 } },
+                        scales: {
+                            x: {
+                                ticks: { maxRotation: 0, autoSkip: false, padding: 8 },
+                                grid: { display: false }
+                            },
+                            y: { beginAtZero: true, suggestedMax: 500 }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            function updateChart() {
+                if (!harmonicChart) return;
+                const waveSpeed = Math.sqrt(tension / density);
+                const freqs = [1, 2, 3].map(n => (n * waveSpeed) / (2 * length));
+                harmonicChart.data.datasets[0].data = freqs.map(f => +f.toFixed(2));
+                harmonicChart.update('none');
+            }
+
+            initChart();
+            updateSimulation();
+            requestAnimationFrame(animateString);
+
+            // --- Mode buttons ---
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const basicModeDiv = document.getElementById('basic-mode');
+            const advancedModeDiv = document.getElementById('advanced-mode');
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (btn.dataset.mode === 'basic') {
+                        basicModeDiv.style.display = 'block';
+                        advancedModeDiv.style.display = 'none';
+                    } else {
+                        basicModeDiv.style.display = 'none';
+                        advancedModeDiv.style.display = 'block';
+                    }
+                });
+            });
+
+            // --- Fun facts fade loop animation ---
+            const funFacts = document.querySelectorAll('.animated-fact');
+            let currentIndex = 0;
+            const fadeTime = 600;
+            const displayTime = 7000;
+
+            funFacts.forEach(fact => {
+                fact.style.opacity = '0';
+                fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+                fact.style.display = 'none';
+            });
+
+            function cycleFacts() {
+                funFacts.forEach(f => {
+                    f.style.opacity = '0';
+                    f.style.display = 'none';
+                });
+
+                const current = funFacts[currentIndex];
+                current.style.display = 'block';
+                setTimeout(() => current.style.opacity = '1', 50);
+
+                setTimeout(() => {
+                    current.style.opacity = '0';
+                    setTimeout(() => {
+                        current.style.display = 'none';
+                        currentIndex = (currentIndex + 1) % funFacts.length;
+                        cycleFacts();
+                    }, fadeTime);
+                }, displayTime);
+            }
+
+            if (funFacts.length > 0) cycleFacts();
+
+            // --- Think & Decide interactive answers ---
+            const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+            const answerDiv = document.getElementById('think-answer');
+            const correctAnswerText = 'C) The frequency will increase.';
+
+            thinkButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    thinkButtons.forEach(b => b.disabled = true);
+                    const btnText = btn.textContent.trim();
+                    const correctLetter = correctAnswerText.charAt(0);
+                    const selectedLetter = btnText.charAt(0);
+                    if (selectedLetter === correctLetter) {
+                        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✔ ' + btnText;
+                    } else {
+                        btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✖ ' + btnText;
+                        thinkButtons.forEach(b => {
+                            if (b.textContent.trim().charAt(0) === correctLetter) {
+                                b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                                b.style.color = 'white';
+                                b.textContent = '✔ ' + b.textContent.trim();
+                            }
+                        });
+                    }
+                    answerDiv.style.display = 'block';
+                });
+            });
+
+            // --- CodeMirror Editor for Python ---
+            const editorElement = document.getElementById("python-editor");
+            if (editorElement) {
+                const editor = CodeMirror(editorElement, {
+                    value: `import math
+
+# --- Input Parameters ---
+T = 90      # Tension in Newtons (N)
+mu = 0.005  # Mass per unit length (linear density) in kg/m
+L = 0.6     # Length of the string in meters (m)
+
+# --- Calculations ---
+# 1. Calculate the speed of the wave on the string
+wave_speed = math.sqrt(T / mu)
+
+print(f"Calculated Wave Speed: {wave_speed:.2f} m/s")
+print("--- Harmonic Frequencies ---")
+
+# 2. Loop through the first 3 harmonics to calculate their frequencies
+for n in range(1, 4):
+    frequency = (n * wave_speed) / (2 * L)
+    print(f"Harmonic {n}: {frequency:.2f} Hz")`,
+                    mode: "python",
+                    theme: "dracula",
+                    lineNumbers: true,
+                    tabSize: 4,
+                    indentUnit: 4,
+                });
+
+                const runBtn = document.getElementById("run-python");
+                const outputBox = document.getElementById("python-output");
+
+                runBtn.addEventListener("click", async () => {
+                    const code = editor.getValue().trim();
+                    outputBox.textContent = "⏳ Running your Python code...";
+                    outputBox.style.color = "#00ffb0";
+
+                    try {
+                        const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                language: "python",
+                                version: "3.10.0",
+                                files: [{ content: code }],
+                                stdin: ""
+                            })
+                        });
+                        const data = await response.json();
+
+                        let outputText = "";
+                        if (data.run) {
+                            const stdout = data.run.stdout?.trim();
+                            const stderr = data.run.stderr?.trim();
+
+                            if (stderr) {
+                                outputText += "❌ Error:\n" + stderr + "\n\n";
+                            }
+                            if (stdout) {
+                                outputText += "✅ Output:\n" + stdout;
+                            }
+
+                            if (!stdout && !stderr) {
+                                outputText = "⚠️ No output or errors returned.";
+                            }
+                        } else {
+                            outputText = "⚠️ Unexpected API response.";
+                        }
+
+                        outputBox.textContent = outputText.trim();
+                        if (outputText.includes("Error") || outputText.includes("Traceback")) {
+                            outputBox.style.color = "#ff6b6b";
+                        } else {
+                            outputBox.style.color = "#00ffb0";
+                        }
+                    } catch (err) {
+                        outputBox.textContent = "❌ Error running code: " + err.message;
+                        outputBox.style.color = "#ff6b6b";
+                    }
+                });
+            }
+
+            // --- AI Reflection Feedback ---
+            const reviewButton = document.getElementById('review-reflection');
+            const reflectionArea = document.querySelector('.reflection-area');
+            const feedbackDiv = document.getElementById('ai-feedback');
+            const feedbackContent = document.getElementById('ai-feedback-content');
+
+            reviewButton.addEventListener('click', async () => {
+                const reflectionText = reflectionArea.value.trim();
+
+                if (!reflectionText) {
+                    feedbackDiv.style.display = 'block';
+                    feedbackContent.textContent = 'Write your thoughts first for AI review!';
+                    feedbackContent.style.color = '#ff6b6b';
+                    return;
+                }
+
+                feedbackDiv.style.display = 'block';
+                feedbackContent.textContent = 'Analyzing...';
+
+                try {
+                    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer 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",
+                            "X-Title": "Guitar String Analyzer Reflection Tool",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: "deepseek/deepseek-chat-v3.1:free",
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: "You are a physics tutor. Review a student's explanation of why the six strings of a guitar produce different fundamental notes despite having the same length, focusing on the relevant physical property (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+                                },
+                                {
+                                    role: "user",
+                                    content: `Student explanation: "${reflectionText}"`
+                                }
+                            ],
+                            max_tokens: 150
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.choices && data.choices[0]?.message?.content) {
+                        let htmlContent = data.choices[0].message.content.trim();
+                        htmlContent = htmlContent
+                            .replace(/<\｜.*?\｜>/g, '')
+                            .replace(/\\n/g, '')
+                            .trim();
+                        feedbackContent.innerHTML = htmlContent;
+                        feedbackContent.style.color = '#3b82f6';
+                    } else {
+                        feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+                        feedbackContent.style.color = '#f08a5d';
+                    }
+                } catch (err) {
+                    feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+                    feedbackContent.style.color = '#ff6b6b';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

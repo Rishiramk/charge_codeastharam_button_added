@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speedy Science: Motion Tracker - Interactive Science Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --color-error: #ff5656;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .control-item input[type="range"] {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .control-item .slider-value {
+            font-size: 0.9rem;
+            color: var(--color-primary);
+            margin-top: 4px;
+        }
+
+        .speedometer {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(var(--color-primary) 0% 75%, var(--color-background) 75% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 24px auto;
+            position: relative;
+            border: 4px solid var(--color-border);
+            overflow: visible;
+        }
+
+        .speedometer::before {
+            content: '';
+            width: 180px;
+            height: 180px;
+            background: var(--color-card);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .gauge-center {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .speedometer-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .speedometer-unit {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .gauge-texts {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.2;
+        }
+
+        .gauge-texts div { font-weight: 600; color: #334155; }
+
+        /* Needle */
+        .needle {
+            position: absolute;
+            width: 4px;
+            height: 86px;
+            background: linear-gradient(180deg,#0ea5ff,#0078ff);
+            top: 8px;
+            left: 50%;
+            transform-origin: 50% 86%;
+            transform: rotate(-135deg);
+            border-radius: 4px;
+            z-index: 3;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* Tick labels around the gauge */
+        .gauge-tick {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: center center;
+            font-size: 0.85rem;
+            color: #64748b;
+            z-index: 5;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .gauge-tick .tick-label {
+            background: rgba(255,255,255,0.95);
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(51,65,85,0.04);
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .needle-readout {
+            position: absolute;
+            z-index: 6;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--color-card);
+            padding: 6px 8px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(3, 102, 214, 0.08);
+            font-weight: 700;
+            color: #0b2545;
+            font-size: 0.9rem;
+            pointer-events: none;
+            white-space: nowrap;
+            /* hide duplicate moving readout to avoid duplicate speed display; central gauge number is primary */
+            display: none;
+        }
+
+        .runner-animation {
+            width: 100%;
+            height: auto;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.04), rgba(0, 212, 255, 0.02));
+            border-radius: 12px;
+            position: relative;
+            overflow: visible;
+            padding: 12px;
+        }
+
+        /* Track layout */
+        .track-outer {
+            position: relative;
+            width: 100%;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .track-inner {
+            height: 24px;
+            background: repeating-linear-gradient(90deg, #e6f5ff, #e6f5ff 10px, #ffffff 10px, #ffffff 20px);
+            border-radius: 12px;
+            position: relative;
+            min-width: 220px;
+            transition: width 300ms ease;
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+
+        .runner {
+            position: absolute;
+            top: -26px;
+            left: 8px;
+            font-size: 2rem;
+            will-change: transform;
+        }
+
+        .finish-flag {
+            position: absolute;
+            right: 6px;
+            top: -8px;
+            font-size: 1.4rem;
+            pointer-events: none;
+        }
+
+        /* Energy bar */
+        .energy-container {
+            width: 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .energy-label {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .energy-bar-outer {
+            width: 28px;
+            height: 160px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(180deg, #f8fbff, #ffffff);
+            display: flex;
+            align-items: flex-end;
+            padding: 6px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .energy-bar-fill {
+            width: 100%;
+            height: 6%;
+            border-radius: 8px 8px 4px 4px;
+            background: linear-gradient(180deg, #00c853, #00a846);
+            transition: height 300ms ease, background 300ms ease;
+        }
+
+        .energy-scale {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .result-message {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .formula-triangle {
+            width: 200px;
+            height: 173px;
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            position: relative;
+            margin: 24px auto;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+
+        .formula-triangle div {
+            position: absolute;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .triangle-speed {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--color-primary);
+        }
+
+        .triangle-distance {
+            bottom: 20px;
+            left: 20px;
+            color: var(--color-secondary);
+        }
+
+        .triangle-time {
+            bottom: 20px;
+            right: 20px;
+            color: #ec4899;
+        }
+
+        .triangle-line {
+            position: absolute;
+            background: var(--color-border);
+            height: 2px;
+            width: 100%;
+            top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+
+            .control-item input[type="range"] {
+                max-width: 100%;
+            }
+
+            .speedometer {
+                width: 150px;
+                height: 150px;
+            }
+
+            .speedometer::before {
+                width: 130px;
+                height: 130px;
+            }
+
+            .speedometer-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🏃‍♀️ Speedy Science: Motion Tracker</h1>
+                    <p class="card-subtitle">Learn to calculate speed by applying the fundamental formula of motion.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the relationship between <strong>speed</strong>, <strong>distance</strong>, and <strong>time</strong>.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Apply the formula <code>Speed = Distance / Time</code> to solve a real-world problem.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Use the <code>input()</code> function in Python to get user data and perform a calculation.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            Riya loves jogging every morning and wants to track how fast she runs. She knows the distance she covers and the time it takes her. Your mission is to help Riya by writing a simple Python program that takes her distance (in kilometers) and time (in hours) as input and calculates her average speed in kilometers per hour (km/h).
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📐</div>
+                            <p>The relationship between speed, distance, and time can be shown with a simple formula triangle. This visual tool helps you remember how to calculate any one of the three values if you know the other two. To find speed, you cover 'S' and see that it's 'D' over 'T' (<code>Distance ÷ Time</code>).</p>
+                            <div class="formula-triangle">
+                                <div class="triangle-speed">S</div>
+                                <div class="triangle-line"></div>
+                                <div class="triangle-distance">D</div>
+                                <div class="triangle-time">T</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 4. Simulation Area -->
+                    <div class="card">
+                        <h2 class="card-title">Interactive Simulation</h2>
+                        <div class="simulation-panel">
+                            <div class="controls-group">
+                                <div class="control-item">
+                                    <label>Distance (km):</label>
+                                    <input type="range" id="distance-input" min="1" max="10" step="0.1" value="5">
+                                    <div class="slider-value" id="distance-value">5 km</div>
+                                </div>
+                                <div class="control-item">
+                                    <label>Time (hours):</label>
+                                    <input type="range" id="time-input" min="0.1" max="2" step="0.01" value="0.5">
+                                    <div class="slider-value" id="time-value">0.5 hr</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                                <!-- Running track + finish flag -->
+                                <div class="runner-animation" id="runner-area" style="flex:1;min-width:260px;">
+                                    <div class="track-outer">
+                                        <div class="track-inner" id="track-inner">
+                                            <div class="runner" id="runner"><span class="runner-icon" style="display:inline-block; transform:scaleX(-1); transform-origin:center;" aria-hidden="true">🏃‍♀️</span></div>
+                                            <div class="finish-flag" id="finish-flag">🏁</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Vertical energy progress bar -->
+                                <div class="energy-container">
+                                    <div class="energy-label">Energy</div>
+                                    <div class="energy-bar-outer">
+                                        <div class="energy-bar-fill" id="energy-fill"></div>
+                                    </div>
+                                    <div class="energy-scale">0</div>
+                                </div>
+                            </div>
+                            <div class="speedometer" id="speedometer">
+                                    <div class="needle" id="needle" aria-hidden="true"></div>
+                                <div class="gauge-center">
+                                    <div class="speedometer-value" id="speed-value">10.00</div>
+                                    <div class="speedometer-unit">km/h</div>
+                                    <div class="gauge-texts">
+                                        <div id="distance-covered">Distance: 0.00 km</div>
+                                        <div id="time-elapsed">Time: 0.00 hr</div>
+                                    </div>
+                                </div>
+                                <div id="needle-readout" class="needle-readout">-</div>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-primary" id="calculate-btn">🏁 Calculate</button>
+                                <button class="btn btn-secondary" id="reset-btn">↻ Reset</button>
+                            </div>
+                            <div id="run-complete" style="display:none; text-align:center; margin-top:12px;">
+                                <div style="font-size:1.4rem;">✅</div>
+                                <div style="font-weight:700; color:#0b2545; margin-top:6px;">Run Complete!</div>
+                            </div>
+                            <div class="results-panel" id="sim-results">
+                                <h3 style="margin-bottom: 16px; font-weight: 600;">Result</h3>
+                                <p class="result-message" id="result-message">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                            <strong>Input:</strong> Ask the user to enter the distance they traveled (in km) and the time it took (in hours).<br>
+                            <strong>Process Step 1:</strong> Convert the user's text input into floating-point numbers so we can perform calculations.<br>
+                            <strong>Process Step 2:</strong> Apply the formula: divide the distance by the time.<br>
+                            <strong>Output:</strong> Print the calculated speed, rounded to a readable number of decimal places, along with the correct units (km/h).
+                        </div>
+                    </div>
+                    
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: Distance, Time] → [Calculate: Speed = Distance / Time] → [Output: Speed]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input<br><small>(Distance, Time)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Calculate Speed<br><small>(Distance / Time)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output<br><small>(Speed)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+                    
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;"></div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The program directly translates a real-world formula (<code>Speed = Distance / Time</code>) into a line of code (<code>speed = distance / time</code>). The result, 10.00 km/h, means that if Riya maintained that pace for a full hour, she would cover 10 kilometers. This simple calculation is the foundation of motion physics.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The program directly translates a real-world formula (<code>Speed = Distance / Time</code>) into a line of code (<code>speed = distance / time</code>). The result, 10.00 km/h, means that if Riya maintained that pace for a full hour, she would cover 10 kilometers. This simple calculation is the foundation of motion physics.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+                    
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> If Riya runs the same 5 km distance but finishes in a <em>shorter</em> amount of time, what happens to her speed?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) Her speed decreases.</button>
+                            <button class="btn btn-secondary">B) Her speed stays the same.</button>
+                            <button class="btn btn-secondary">C) Her speed increases.</button>
+                        </div>
+                        <div id="think-answer" style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> C) Her speed increases. Since speed is distance divided by time, decreasing the denominator (time) while keeping the numerator (distance) constant results in a larger overall value.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of calculating speed like sharing a pizza. <strong>Distance</strong> is the <code>size of the pizza</code> (e.g., 10 slices). <strong>Time</strong> is the <code>number of people</code> you're sharing it with. <strong>Speed</strong> is <code>how many slices each person gets</code>. If you have the same 10-slice pizza (same distance) but share it with fewer people (less time), each person gets more slices (your speed is higher!).
+                        </p>
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> A mismatch in units. For example, using a distance in kilometers but a time in minutes. This would give an incorrect speed in "kilometers per minute." Always convert units to be consistent (e.g., convert 30 minutes to 0.5 hours) before calculating.
+                        </div>
+                    </div>
+                    
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">This program is based on one of the fundamental formulas in kinematics:</p>
+                        <div class="formula-box">Speed = Distance / Time</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>Speed:</strong> A scalar quantity that describes the rate at which an object covers distance. Common units are kilometers per hour (km/h) or meters per second (m/s).<br>
+                            <strong>Distance:</strong> The total length of the path traveled.<br>
+                            <strong>Time:</strong> The duration of the travel.<br>
+                            It is crucial that the units are consistent. If distance is in kilometers, time should be in hours to get km/h.
+                        </p>
+                    </div>
+                    
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>A mismatch in units. For example, using a distance in kilometers but a time in minutes. This would give an incorrect speed in "kilometers per minute." Always convert units to be consistent (e.g., convert 30 minutes to 0.5 hours) before calculating.</li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>This calculation gives the <strong>average speed</strong>. An object's speed might vary during the journey (speeding up or slowing down). The <strong>instantaneous speed</strong> is the speed at a specific moment in time, which is what a car's speedometer shows.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            Two cars travel from City A to City B. Car 1 takes a direct 100 km highway and travels at a constant 100 km/h. Car 2 takes a winding scenic route that is 120 km long. If they both arrive at the same time, which car had a higher average speed? What does this tell you about distance versus displacement?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🚗</div>
+                                <h4>Transportation & GPS</h4>
+                                <p>Navigation apps constantly calculate your speed to estimate arrival times.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">⚽</div>
+                                <h4>Sports Analytics</h4>
+                                <p>Measuring the speed of a fastball, a tennis serve, or a sprinter to analyze performance.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🌌</div>
+                                <h4>Astronomy</h4>
+                                <p>Calculating the speed of planets, stars, and galaxies as they move through space.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">⛈️</div>
+                                <h4>Weather Forecasting</h4>
+                                <p>Tracking the speed of a storm or hurricane to predict when it will make landfall.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Fastest Animal:</strong> The fastest land animal is the cheetah, which can reach speeds of up to 120 km/h (about 75 mph) in short bursts.
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Speed of Light:</strong> The speed of light in a vacuum is the fastest speed possible, approximately 299,792 kilometers per second.
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>Mach Speed:</strong> The term "mach" is used to describe an object's speed relative to the speed of sound. Mach 1 is the speed of sound, Mach 2 is twice the speed of sound, and so on.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Theme Toggle ---
+            const themeToggleCard = document.getElementById('theme-toggle-card');
+            const themeIcon = document.getElementById('theme-icon');
+            const root = document.documentElement;
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            root.setAttribute('data-theme', savedTheme);
+            themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            themeToggleCard.addEventListener('click', () => {
+                const currentTheme = root.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', newTheme);
+                themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // --- DOM elements ---
+            const distanceInput = document.getElementById('distance-input');
+            const timeInput = document.getElementById('time-input');
+            const distanceValue = document.getElementById('distance-value');
+            const timeValue = document.getElementById('time-value');
+            const speedValue = document.getElementById('speed-value');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultMessage = document.getElementById('result-message');
+            const runner = document.getElementById('runner');
+            const trackInner = document.getElementById('track-inner');
+            const finishFlag = document.getElementById('finish-flag');
+            const energyFill = document.getElementById('energy-fill');
+            const energyScale = document.querySelector('.energy-scale');
+                const needle = document.getElementById('needle');
+            const distanceCoveredEl = document.getElementById('distance-covered');
+            const timeElapsedEl = document.getElementById('time-elapsed');
+            const runCompleteEl = document.getElementById('run-complete');
+                const needleReadout = document.getElementById('needle-readout');
+            let runnerAnim = null;
+            let needleAnim = null;
+            let rafId = null;
+
+            // Create gauge tick labels (evenly spaced around the visible arc)
+            function createGaugeTicks() {
+                // create 10 labels: 10,20,...,GAUGE_MAX
+                const count = 10;
+                const labels = [];
+                for (let i = 1; i <= count; i++) labels.push(Math.round((GAUGE_MAX / count) * i));
+                const gauge = document.getElementById('speedometer');
+                // remove existing ticks first
+                gauge.querySelectorAll('.gauge-tick').forEach(n => n.remove());
+                const arcStart = -135; // degrees
+                const arcEnd = 45;
+                // place labels slightly further out to avoid overlap with the needle/readout
+                const radius = (gauge.clientWidth / 2) + 18; // px
+
+                labels.forEach((lbl, idx) => {
+                    const t = idx / (labels.length - 1);
+                    const angle = arcStart + (arcEnd - arcStart) * t; // degrees
+
+                    const tick = document.createElement('div');
+                    tick.className = 'gauge-tick';
+                    // inner span for styling
+                    const span = document.createElement('span');
+                    span.className = 'tick-label';
+                    // show round tens (10,20,..)
+                    span.textContent = lbl.toString();
+                    tick.appendChild(span);
+
+                    // position: rotate then translate outward and counter-rotate the label
+                    tick.style.transform = `rotate(${angle}deg) translate(0, -${radius}px) rotate(${-angle}deg)`;
+                    gauge.appendChild(tick);
+                });
+            }
+
+            // create ticks once DOM sizes are available
+            setTimeout(() => { try { createGaugeTicks(); } catch(e){} }, 120);
+
+            // --- Update slider values ---
+            function updateSliderValues() {
+                distanceValue.textContent = `${distanceInput.value} km`;
+                timeValue.textContent = `${timeInput.value} hr`;
+                updateTrackLayout();
+                calculateSpeed();
+            }
+
+            const PX_PER_KM = 80; // visual scale: pixels per km for track length
+            const MIN_TRACK_PX = 180;
+            const MAX_TRACK_PX = 1600;
+            const VISUAL_SEC_PER_HOUR = 4; // 1 hour of real time becomes 4s of animation (visual)
+            const GAUGE_MAX = 100; // maximum value shown on gauge (used for needle mapping and ticks)
+
+            function updateTrackLayout() {
+                const distance = parseFloat(distanceInput.value);
+                const trackPx = Math.max(MIN_TRACK_PX, Math.min(MAX_TRACK_PX, Math.round(distance * PX_PER_KM)));
+                trackInner.style.width = trackPx + 'px';
+                // finish flag is positioned via CSS (right inside track-inner)
+                // reset runner position
+                runner.style.transform = 'translateX(0px)';
+                if (runnerAnim) {
+                    try { runnerAnim.cancel(); } catch (e) {}
+                    runnerAnim = null;
+                }
+            }
+
+            // --- Calculate speed ---
+            function calculateSpeed() {
+                const distance = parseFloat(distanceInput.value);
+                const time = parseFloat(timeInput.value);
+
+                if (time === 0) {
+                    resultMessage.textContent = '❌ Error: Time cannot be zero.';
+                    resultMessage.style.color = '#ff5656';
+                    speedValue.textContent = '0.00';
+                    // stop runner
+                    if (runnerAnim) { try { runnerAnim.cancel(); } catch (e) {} runnerAnim = null; }
+                    return;
+                }
+
+                const speed = distance / time; // km/h
+                speedValue.textContent = speed.toFixed(2);
+                resultMessage.textContent = `✅ Your average speed is: ${speed.toFixed(2)} km/h`;
+                resultMessage.style.color = '#00c853';
+
+                // Visual animation duration: scale real time down to a few seconds
+                const visualDurationMs = Math.max(600, Math.min(8000, time * VISUAL_SEC_PER_HOUR * 1000));
+
+                // Compute travel distance in px for runner (inside track-inner)
+                const trackRect = trackInner.getBoundingClientRect();
+                const runnerRect = runner.getBoundingClientRect();
+                const paddingLeft = 8; // matches track-inner padding-left
+                const travelPx = Math.max(0, trackInner.clientWidth - runner.offsetWidth - paddingLeft - 8);
+
+                // Restart any previous animations
+                if (runnerAnim) { try { runnerAnim.cancel(); } catch (e) {} runnerAnim = null; }
+                if (needleAnim) { try { needleAnim.cancel(); } catch (e) {} needleAnim = null; }
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+
+                runCompleteEl.style.display = 'none';
+
+                // Use Web Animations API for a single smooth run across the track
+                runnerAnim = runner.animate([
+                    { transform: 'translateX(0px)' },
+                    { transform: `translateX(${travelPx}px)` }
+                ], {
+                    duration: visualDurationMs,
+                    iterations: 1,
+                    easing: 'linear',
+                    fill: 'forwards'
+                });
+
+                // Update energy bar
+                const MAX_SPEED_FOR_BAR = 20; // km/h - adjust scale for typical jogging speeds
+                const pct = Math.min(1, speed / MAX_SPEED_FOR_BAR);
+                const heightPct = Math.max(6, Math.round(pct * 100));
+                energyFill.style.height = heightPct + '%';
+                energyScale.textContent = `${Math.round(speed)} km/h`;
+
+                // Color thresholds
+                if (pct < 0.33) {
+                    energyFill.style.background = 'linear-gradient(180deg,#00c853,#00a846)';
+                } else if (pct < 0.66) {
+                    energyFill.style.background = 'linear-gradient(180deg,#ffb74d,#ff9800)';
+                } else {
+                    energyFill.style.background = 'linear-gradient(180deg,#ff6b6b,#ff3d00)';
+                }
+
+                // Animate needle from current rotation to target rotation during the run
+                // Map angle range from -135deg (0) to 45deg (max)
+                const clampSpeedForNeedle = Math.min(GAUGE_MAX, speed);
+                const targetAngle = -135 + (clampSpeedForNeedle / GAUGE_MAX) * 180; // -135 -> 45
+                // Compute current angle from computed transform (fallback to -135)
+                let currentAngle = -135;
+                try {
+                    const st = window.getComputedStyle(needle);
+                    const m = st.transform || st.webkitTransform;
+                    if (m && m !== 'none') {
+                        // parse matrix to angle
+                        const values = m.split('(')[1].split(')')[0].split(',');
+                        const a = parseFloat(values[0]);
+                        const b = parseFloat(values[1]);
+                        currentAngle = Math.round(Math.atan2(b, a) * (180/Math.PI));
+                    }
+                } catch (e) { currentAngle = -135; }
+
+                needleAnim = needle.animate([
+                    { transform: `rotate(${currentAngle}deg)` },
+                    { transform: `rotate(${targetAngle}deg)` }
+                ], { duration: visualDurationMs, fill: 'forwards', easing: 'linear' });
+
+                // Start RAF loop to update distance/time displays and optionally speedometer needle smoothness
+                const start = performance.now();
+                const totalMs = visualDurationMs;
+                // update the colored arc on the gauge to represent the current speed (0..GAUGE_MAX)
+                try {
+                    const gauge = document.getElementById('speedometer');
+                    const degreeSpan = 180; // visible arc span from -135 to 45
+                    const fillDeg = Math.max(0, Math.min(degreeSpan, (speed / GAUGE_MAX) * degreeSpan));
+                    // create a conic-gradient starting at -135deg and filling fillDeg degrees with primary color
+                    gauge.style.background = `conic-gradient(from -135deg, var(--color-primary) 0deg ${fillDeg}deg, rgba(0,0,0,0.06) ${fillDeg}deg 360deg)`;
+                } catch(e) {}
+
+                function step(now) {
+                    const t = Math.min(1, (now - start) / totalMs);
+                    // progress from 0..1
+                    const distNow = distance * t;
+                    // elapsed time in hours
+                    const timeNowH = time * t;
+
+                    // Update distance text
+                    distanceCoveredEl.textContent = `Distance: ${distNow.toFixed(2)} km`;
+
+                    // Update time text: show minutes when <1 hour
+                    if (time < 1) {
+                        const minsNow = timeNowH * 60;
+                        timeElapsedEl.textContent = `Time: ${minsNow.toFixed(1)} min`;
+                    } else {
+                        timeElapsedEl.textContent = `Time: ${timeNowH.toFixed(2)} hr`;
+                    }
+
+                    // Keep speed value displayed (constant)
+                    speedValue.textContent = speed.toFixed(2);
+
+                    // compute current needle angle for this frame (interpolate)
+                    const angleNow = currentAngle + (targetAngle - currentAngle) * t;
+                    // position the needle-readout near the needle tip and keep text upright
+                    // translate outward along the needle, then counter-rotate so text remains horizontal
+                    const needleLen = 86; // matches CSS height
+                    // readout placed slightly closer to center than the ticks; reduce overlap
+                    const outward = needleLen * 0.42; // smaller factor to pull readout inward
+                    needleReadout.style.transform = `translate(-50%, -50%) rotate(${angleNow}deg) translate(0, -${outward}px) rotate(${-angleNow}deg)`;
+                    needleReadout.textContent = `${speed.toFixed(2)} km/h`;
+
+                    if (t < 1) {
+                        rafId = requestAnimationFrame(step);
+                    }
+                }
+
+                rafId = requestAnimationFrame(step);
+
+                // ensure ticks are recreated responsively if the gauge size changes
+                if (!window._gaugeResizeHandler) {
+                    let resizeTimer = null;
+                    window._gaugeResizeHandler = () => {
+                        clearTimeout(resizeTimer);
+                        resizeTimer = setTimeout(() => { try { createGaugeTicks(); } catch(e){} }, 120);
+                    };
+                    window.addEventListener('resize', window._gaugeResizeHandler);
+                }
+
+                // When runner completes, show completion message
+                runnerAnim.onfinish = () => {
+                    runCompleteEl.style.display = 'block';
+                    // Ensure final values are set
+                    distanceCoveredEl.textContent = `Distance: ${distance.toFixed(2)} km`;
+                    if (time < 1) {
+                        timeElapsedEl.textContent = `Time: ${(time*60).toFixed(1)} min`;
+                    } else {
+                        timeElapsedEl.textContent = `Time: ${time.toFixed(2)} hr`;
+                    }
+                    // Cancel RAF if still running
+                    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                    // ensure readout shows final
+                    needleReadout.textContent = `${speed.toFixed(2)} km/h`;
+                };
+            }
+
+            // --- Reset simulation ---
+            function resetSimulation() {
+                distanceInput.value = 5;
+                timeInput.value = 0.5;
+                updateSliderValues();
+                resultMessage.textContent = '-';
+                resultMessage.style.color = 'inherit';
+                if (runnerAnim) { try { runnerAnim.cancel(); } catch (e) {} runnerAnim = null; }
+                if (needleAnim) { try { needleAnim.cancel(); } catch (e) {} needleAnim = null; }
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                runner.style.transform = 'translateX(0px)';
+                // reset energy
+                energyFill.style.height = '6%';
+                energyFill.style.background = 'linear-gradient(180deg,#00c853,#00a846)';
+                energyScale.textContent = '0';
+                // reset gauge texts
+                distanceCoveredEl.textContent = 'Distance: 0.00 km';
+                timeElapsedEl.textContent = 'Time: 0.00 hr';
+                // reset speed display inside circle to '-'
+                speedValue.textContent = '-';
+                needleReadout.textContent = '-';
+                // reset needle
+                needle.style.transform = 'rotate(-135deg)';
+                runCompleteEl.style.display = 'none';
+            }
+
+            // --- Event listeners ---
+            distanceInput.addEventListener('input', updateSliderValues);
+            timeInput.addEventListener('input', updateSliderValues);
+            calculateBtn.addEventListener('click', calculateSpeed);
+            resetBtn.addEventListener('click', resetSimulation);
+
+            // --- Initial update ---
+            updateSliderValues();
+
+            // --- Mode buttons ---
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const basicModeDiv = document.getElementById('basic-mode');
+            const advancedModeDiv = document.getElementById('advanced-mode');
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (btn.dataset.mode === 'basic') {
+                        basicModeDiv.style.display = 'block';
+                        advancedModeDiv.style.display = 'none';
+                    } else {
+                        basicModeDiv.style.display = 'none';
+                        advancedModeDiv.style.display = 'block';
+                    }
+                });
+            });
+
+            // --- Fun facts fade loop animation ---
+            const funFacts = document.querySelectorAll('.animated-fact');
+            let currentIndex = 0;
+            const fadeTime = 600;
+            const displayTime = 7000;
+
+            funFacts.forEach(fact => {
+                fact.style.opacity = '0';
+                fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+                fact.style.display = 'none';
+            });
+
+            function cycleFacts() {
+                funFacts.forEach(f => {
+                    f.style.opacity = '0';
+                    f.style.display = 'none';
+                });
+
+                const current = funFacts[currentIndex];
+                current.style.display = 'block';
+                setTimeout(() => current.style.opacity = '1', 50);
+
+                setTimeout(() => {
+                    current.style.opacity = '0';
+                    setTimeout(() => {
+                        current.style.display = 'none';
+                        currentIndex = (currentIndex + 1) % funFacts.length;
+                        cycleFacts();
+                    }, fadeTime);
+                }, displayTime);
+            }
+
+            if (funFacts.length > 0) cycleFacts();
+
+            // --- Think & Decide interactive answers ---
+            const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+            const answerDiv = document.getElementById('think-answer');
+            const correctAnswerText = 'C) Her speed increases.';
+
+            thinkButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    thinkButtons.forEach(b => b.disabled = true);
+                    const btnText = btn.textContent.trim();
+                    const correctLetter = correctAnswerText.charAt(0);
+                    const selectedLetter = btnText.charAt(0);
+                    if (selectedLetter === correctLetter) {
+                        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✔ ' + btnText;
+                    } else {
+                        btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+                        btn.style.color = 'white';
+                        btn.textContent = '✖ ' + btnText;
+                        thinkButtons.forEach(b => {
+                            if (b.textContent.trim().charAt(0) === correctLetter) {
+                                b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+                                b.style.color = 'white';
+                                b.textContent = '✔ ' + b.textContent.trim();
+                            }
+                        });
+                    }
+                    answerDiv.style.display = 'block';
+                });
+            });
+
+            // --- CodeMirror Editor for Python ---
+            const editorElement = document.getElementById("python-editor");
+            if (editorElement) {
+                const editor = CodeMirror(editorElement, {
+                    value: `# 🏃‍♀️ Speedy Science: Motion Tracker
+
+try:
+    # Get distance and time from the user
+    distance_km = float(input("Enter the distance you traveled (in km): "))
+    time_hr = float(input("Enter the time it took (in hours): "))
+
+    # Calculate the speed
+    speed_kmh = distance_km / time_hr
+
+    # Print the result, rounded to two decimal places
+    print(f"\\nYour average speed was: {speed_kmh:.2f} km/h")
+
+except ValueError:
+    print("Invalid input. Please enter numbers only.")
+except ZeroDivisionError:
+    print("Error: Time cannot be zero.")`,
+                    mode: "python",
+                    theme: "dracula",
+                    lineNumbers: true,
+                    tabSize: 4,
+                    indentUnit: 4,
+                });
+
+                const runBtn = document.getElementById("run-python");
+                const outputBox = document.getElementById("python-output");
+
+                runBtn.addEventListener("click", async () => {
+                    const code = editor.getValue().trim();
+                    outputBox.textContent = "⏳ Running your Python code...";
+                    outputBox.style.color = "#00ffb0";
+
+                    try {
+                        const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                language: "python",
+                                version: "3.10.0",
+                                files: [{ content: code }],
+                                stdin: "5\n0.5\n"
+                            })
+                        });
+                        const data = await response.json();
+
+                        let outputText = "";
+                        if (data.run) {
+                            const stdout = data.run.stdout?.trim();
+                            const stderr = data.run.stderr?.trim();
+
+                            if (stderr) {
+                                outputText += "❌ Error:\n" + stderr + "\n\n";
+                            }
+                            if (stdout) {
+                                outputText += "✅ Output:\n" + stdout;
+                            }
+
+                            if (!stdout && !stderr) {
+                                outputText = "⚠️ No output or errors returned.";
+                            }
+                        } else {
+                            outputText = "⚠️ Unexpected API response.";
+                        }
+
+                        outputBox.textContent = outputText.trim();
+                        if (outputText.includes("Error") || outputText.includes("Traceback")) {
+                            outputBox.style.color = "#ff6b6b";
+                        } else {
+                            outputBox.style.color = "#00ffb0";
+                        }
+                    } catch (err) {
+                        outputBox.textContent = "❌ Error running code: " + err.message;
+                        outputBox.style.color = "#ff6b6b";
+                    }
+                });
+            }
+
+            // --- AI Reflection Feedback ---
+            const reviewButton = document.getElementById('review-reflection');
+            const reflectionArea = document.querySelector('.reflection-area');
+            const feedbackDiv = document.getElementById('ai-feedback');
+            const feedbackContent = document.getElementById('ai-feedback-content');
+
+            reviewButton.addEventListener('click', async () => {
+                const reflectionText = reflectionArea.value.trim();
+
+                if (!reflectionText) {
+                    feedbackDiv.style.display = 'block';
+                    feedbackContent.textContent = 'Write your thoughts first for AI review!';
+                    feedbackContent.style.color = '#ff6b6b';
+                    return;
+                }
+
+                feedbackDiv.style.display = 'block';
+                feedbackContent.textContent = 'Analyzing...';
+
+                try {
+                    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer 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",
+                            "X-Title": "Motion Tracker Reflection Tool",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: "deepseek/deepseek-chat-v3.1:free",
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: "You are a physics and programming tutor. Review a student's explanation of which car has a higher average speed and the difference between distance and displacement in the context of a motion tracker program (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+                                },
+                                {
+                                    role: "user",
+                                    content: `Student explanation: "${reflectionText}"`
+                                }
+                            ],
+                            max_tokens: 150
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.choices && data.choices[0]?.message?.content) {
+                        let htmlContent = data.choices[0].message.content.trim();
+                        htmlContent = htmlContent
+                            .replace(/<\｜.*?\｜>/g, '')
+                            .replace(/\\n/g, '')
+                            .trim();
+                        feedbackContent.innerHTML = htmlContent;
+                        feedbackContent.style.color = '#3b82f6';
+                    } else {
+                        feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+                        feedbackContent.style.color = '#f08a5d';
+                    }
+                } catch (err) {
+                    feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+                    feedbackContent.style.color = '#ff6b6b';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

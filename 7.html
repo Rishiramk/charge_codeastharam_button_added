@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digestive Path Simulator - Interactive Biology Lesson</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0078ff;
+            --color-secondary: #00d4ff;
+            --color-background: #f8fbff;
+            --color-text: #0b2545;
+            --color-card: #ffffff;
+            --color-border: #e3f2fd;
+            --color-success: #00c853;
+            --color-warning: #ffa726;
+            --shadow: 0 4px 16px rgba(0, 120, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --color-background: #1a202c;
+            --color-text: #e2e8f0;
+            --color-card: #2d3748;
+            --color-border: #4a5568;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-card);
+            border-bottom: 2px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 120, 255, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            width: 50%;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: linear-gradient(135deg, #0078ff, #00d4ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #005bb5;
+            background: linear-gradient(135deg, #005bb5, #00b7eb);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            color: white;
+            border-color: #c2410c;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--color-card);
+            border-right: 2px solid var(--color-border);
+            padding: 24px;
+            overflow-y: auto;
+            height: calc(100vh - 72px);
+            position: sticky;
+            top: 72px;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .lesson-item {
+            background: var(--color-background);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+            transform: scaleY(0);
+            transition: transform 0.2s ease;
+        }
+
+        .lesson-item:hover {
+            transform: translateX(4px);
+            border-color: var(--color-border);
+        }
+
+        .lesson-item.active {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-color: var(--color-primary);
+        }
+
+        .lesson-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .lesson-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        .lesson-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .lesson-progress {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--color-border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            width: 35%;
+            transition: width 0.4s ease;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 32px rgba(0, 120, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card:has(.card-large-title) {
+            background: linear-gradient(135deg, #0078ff, #00d4ff, #6880d7);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            animation: cardEnter 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-large-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #e9eaec;
+            margin-bottom: 16px;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            color: #e9eaec;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.05), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .goal-icon {
+            color: var(--color-success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, rgba(0, 120, 255, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .visual-container {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .visual-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            color: var(--color-primary);
+        }
+
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .animated-fact {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .animated-fact.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .formula-box {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            text-align: center;
+            border: 2px solid var(--color-border);
+            margin: 16px 0;
+            font-weight: 600;
+        }
+
+        .simulation-panel {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-border);
+        }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .control-item label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .control-item select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .control-item select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-background);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-primary);
+            background: var(--color-card);
+        }
+
+        .results-panel {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.08), rgba(0, 212, 255, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--color-success);
+            margin-top: 24px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--color-primary);
+        }
+
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            border: 2px solid #334155;
+        }
+
+        .code-block code {
+            display: block;
+            white-space: pre;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.08), rgba(255, 193, 7, 0.08));
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--color-warning);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            transform: translateX(4px);
+        }
+
+        .hint-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hint-content ul {
+            margin-left: 24px;
+            margin-top: 8px;
+        }
+
+        .hint-content li {
+            margin-bottom: 8px;
+        }
+
+        .fun-fact-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(236, 72, 153, 0.08));
+            border-radius: 24px;
+            padding: 32px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            position: relative;
+        }
+
+        .fun-fact-box::before {
+            content: '✨';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .reflection-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--color-border);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        .reflection-area:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.1);
+        }
+
+        .real-world-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .real-world-item {
+            background: var(--color-background);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid var(--color-border);
+        }
+
+        .real-world-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--color-primary);
+        }
+
+        .real-world-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .real-world-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .real-world-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: var(--color-card);
+            border-top: 2px solid var(--color-border);
+            padding: 24px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .theme-toggle-card {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: absolute;
+            top: 32px;
+            right: 32px;
+        }
+
+        .theme-toggle-card:hover {
+            transform: scale(1.05);
+            border-color: var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                z-index: 90;
+                transition: left 0.3s ease;
+            }
+
+            .content-area {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 12px 16px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .card-large-title {
+                font-size: 1.8rem;
+            }
+
+            .real-world-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .theme-toggle-card {
+                top: 24px;
+                right: 24px;
+            }
+        }
+       
+  .digestive-svg .organ circle {
+    opacity: 0.28;
+    transition: opacity .3s, r .3s, filter .3s;
+  }
+  .digestive-svg .organ.active circle {
+    opacity: 1;
+    r: 10;
+    filter: drop-shadow(0 0 6px #00baff);
+  }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="main-layout">
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Title Card -->
+                <div class="card" style="position: relative;">
+                    <h1 class="card-large-title">🍊 Digestive Path Simulator</h1>
+                    <p class="card-subtitle">Learn how to model a biological process using a Python list and loop.</p>
+                    <button class="theme-toggle-card" id="theme-toggle-card">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </div>
+                
+                <div class="mode-tabs">
+                    <button class="mode-btn active" data-mode="basic">Exploration</button>
+                    <button class="mode-btn" data-mode="advanced">Deepening</button>
+                </div>
+
+                <div id="basic-mode">
+                    <!-- 1. Learning Goals -->
+                    <div class="card">
+                        <h2 class="card-title">Learning Goals</h2>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Understand the main path food takes through the human digestive system.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Represent a sequence of steps using a Python <code>list</code>.</span>
+                            </div>
+                            <div class="goal-item">
+                                <span class="goal-icon">✓</span>
+                                <span>Use a <code>for</code> loop to iterate through a list and print each item.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Scenario -->
+                    <div class="card">
+                        <h2 class="card-title">The Scenario</h2>
+                        <div class="scenario-box">
+                            Imagine you're a young scientist designing a simulation to show how food moves through the human body. Your mission is to create a program that lists the path food takes, from the mouth all the way to the exit, step-by-step. This task is based on Section 5.2.4 “Nutrition in Human Beings” from page 85 of the standard science textbook.
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Visual Representation -->
+                    <div class="card">
+                        <h2 class="card-title">Visual Representation</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">🍽️</div>
+                            <p>The digestive system can be visualized as a long, winding tube. A diagram shows the key organs connected in a specific sequence, starting with the mouth and ending with the anus. Our code will list these organs in the same order to simulate this journey.</p>
+                        </div>
+                    </div>
+                    
+                <!-- ===== 4. Interactive Simulation (SVG Version) ===== -->
+<div class="card simulation-card" style="position:relative;">
+  <h2 class="card-title">Interactive Simulation</h2>
+
+  <div class="simulation-panel" id="simulation-panel">
+    <!-- Controls -->
+    <div class="controls-group" style="margin-bottom:16px;">
+      <div class="control-item">
+        <label for="path-select">Select Digestive Path:</label>
+        <select id="path-select">
+          <option value="standard">Standard Path (Mouth → Anus)</option>
+          <option value="with-pharynx">Include Pharynx (Mouth → Pharynx → Anus)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="button-group" style="margin-bottom:16px;">
+      <button class="btn btn-primary" id="run-sim">▶ Run Simulation</button>
+      <button class="btn btn-secondary" id="reset-sim">↻ Reset</button>
+    </div>
+
+    <!-- SVG Diagram -->
+    <div class="human-sim-container" style="display:flex; flex-direction:column; align-items:center;">
+      <svg viewBox="0 0 200 420" class="digestive-svg" aria-hidden="false" role="img"
+           style="max-width:360px; width:100%; height:auto;">
+        <!-- faint outline -->
+        <g id="body-outline" fill="none" stroke="#0078ff" stroke-width="3" opacity="0.12">
+          <path d="M100 12 C126 36, 140 72, 100 94 C60 116, 76 154, 100 176 
+                   C124 198, 124 236, 100 258 C76 280, 86 320, 100 336
+                   C114 352, 100 388, 100 388" />
+        </g>
+
+        <!-- organs -->
+        <g id="organs" font-family="Poppins, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#0b2545">
+          <g id="organ-mouth" class="organ" data-name="Mouth">
+            <circle cx="100" cy="24" r="6" fill="#00d4ff" />
+            <text x="100" y="12">Mouth</text>
+          </g>
+
+          <g id="organ-pharynx" class="organ" data-name="Pharynx" style="display:none;">
+            <circle cx="100" cy="44" r="6" fill="#00d4ff" />
+            <text x="100" y="34">Pharynx</text>
+          </g>
+
+          <g id="organ-oesophagus" class="organ" data-name="Oesophagus">
+            <circle cx="100" cy="84" r="6" fill="#00d4ff" />
+            <text x="100" y="74">Oesophagus</text>
+          </g>
+
+          <g id="organ-stomach" class="organ" data-name="Stomach">
+            <circle cx="100" cy="124" r="8" fill="#00d4ff" />
+            <text x="100" y="114">Stomach</text>
+          </g>
+
+          <g id="organ-smallintestine" class="organ" data-name="Small Intestine">
+            <circle cx="100" cy="184" r="6" fill="#00d4ff" />
+            <text x="100" y="174">Small Intestine</text>
+          </g>
+
+          <g id="organ-largeintestine" class="organ" data-name="Large Intestine">
+            <circle cx="100" cy="244" r="6" fill="#00d4ff" />
+            <text x="100" y="234">Large Intestine</text>
+          </g>
+
+          <g id="organ-anus" class="organ" data-name="Anus">
+            <circle cx="100" cy="304" r="6" fill="#00d4ff" />
+            <text x="100" y="294">Anus</text>
+          </g>
+        </g>
+
+        <!-- connectors -->
+        <g id="connectors" stroke="#00baff" stroke-width="2" fill="none" opacity="0.14">
+          <path d="M100 30 L100 40" />
+          <path d="M100 50 L100 80" />
+          <path d="M100 92 L100 116" />
+          <path d="M100 132 L100 176" />
+          <path d="M100 188 L100 232" />
+          <path d="M100 248 L100 296" />
+        </g>
+      </svg>
+
+      <div id="organ-info" style="margin-top:12px; font-weight:600;">Click “Run Simulation” to start</div>
+    </div>
+
+    <!-- Results -->
+    <div id="sim-results" style="margin-top:16px;">
+      <h3 style="margin-bottom:8px; font-weight:600;">Results</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Digestive Path:</span>
+        <span id="path-output" style="font-weight:700; color:var(--color-primary);">
+          Mouth → Oesophagus → Stomach → Small Intestine → Large Intestine → Anus
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== end 4. Interactive Simulation ===== -->
+
+                    <!-- 5. Algorithm Breakdown -->
+                    <div class="card">
+                        <h2 class="card-title">Algorithm Breakdown</h2>
+                        <div style="line-height: 1.8; margin-bottom: 16px;">
+                            <strong>Input:</strong> Define a list containing the names of the digestive organs in the correct sequence.<br>
+                            <strong>Process:</strong>
+                            <ol style="margin-left: 24px; margin-top: 12px;">
+                                <li>Use a <code>for</code> loop to go through each item in the list, one by one.</li>
+                                <li>Inside the loop, print the current item (the organ's name).</li>
+                            </ol>
+                            <strong>Output:</strong> A step-by-step list showing the food's path from start to finish.
+                        </div>
+                    </div>
+                    
+                    <!-- 6. Block Diagram / Process Flow -->
+                    <div class="card">
+                        <h2 class="card-title">Block Diagram / Process Flow</h2>
+                        <div class="visual-container">
+                            <div class="visual-icon">📋</div>
+                            <p><strong>Flow chart showing:</strong></p>
+                            <p>[Input: List of Organs] → [Loop: Print Each Organ] → [Output: Digestive Path]</p>
+                            <div style="margin-top: 24px; text-align: left; max-width: 500px;">
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-primary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Input Parameters<br><small>(List of Organs)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-secondary); border-radius: 8px; margin-bottom: 12px; text-align: center;">
+                                    Loop Through List<br><small>(Print Each Organ)</small>
+                                </div>
+                                <div style="text-align: center; margin: 8px 0;">↓</div>
+                                <div style="padding: 12px; background: var(--color-card); border: 2px solid var(--color-success); border-radius: 8px; text-align: center;">
+                                    Output Results<br><small>(Digestive Path)</small>
+                                </div>
+                            </div>
+                        </div>
+                         <a href="https://codepy.tarcin.in/" target="_blank" style="
+                        display: inline-block;
+                        margin-top: 12px;
+                        padding: 10px 18px;
+                        text-decoration: none;
+                        background: linear-gradient(135deg, #0078ff, #00d4ff);
+                        color: white;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        transition: background 0.3s;">
+                        Code Asthram
+                    </a>
+                    </div>
+                    
+                    <!-- 7–8. Python Code + Results Together -->
+                    <div class="card">
+                        <h2 class="card-title">💻 Python Implementation & Results</h2>
+                        <div id="python-editor" style="height: 300px; border: 2px solid #334155; border-radius: 12px;"></div>
+                        <button id="run-python" style="
+                            margin-top: 12px;
+                            padding: 10px 18px;
+                            border: none;
+                            background: linear-gradient(135deg, #0078ff, #00d4ff);
+                            color: white;
+                            border-radius: 8px;
+                            cursor: pointer;
+                            font-weight: 600;
+                            transition: background 0.3s;">
+                            ▶ Run Python Code
+                        </button>
+                        <pre id="python-output" style="
+                            background: #0a192f;
+                            color: #00ffb0;
+                            padding: 12px;
+                            border-radius: 8px;
+                            font-family: monospace;
+                            white-space: pre-wrap;
+                            margin-top: 16px;
+                            min-height: 60px;">
+                            Output will appear here...
+                        </pre>
+                        <p style="margin-top: 24px; margin-bottom: 16px;">
+                            The code prints the organs in the exact order they appear in the list. This demonstrates that a <code>for</code> loop processes a list <strong>sequentially</strong> from the first item to the last. The output perfectly simulates the linear path of digestion, making it a simple yet accurate model.
+                        </p>
+                        <div class="results-panel">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">Key Observations</h3>
+                            <p style="line-height: 1.8;">
+                                The code prints the organs in the exact order they appear in the list. This demonstrates that a <code>for</code> loop processes a list <strong>sequentially</strong> from the first item to the last. The output perfectly simulates the linear path of digestion, making it a simple yet accurate model.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Styles and Scripts -->
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+                    
+                    <!-- 9. Think & Decide -->
+                    <div class="card">
+                        <h2 class="card-title">🎯 Think & Decide</h2>
+                        <p style="margin-bottom: 16px;">
+                            <strong>Challenge Question:</strong> If you wanted to add the "Pharynx" (the part of the throat behind the mouth) to the simulation, where would you place it in the Python list?
+                        </p>
+                        <div class="button-group" id="think-answer-buttons" style="margin-bottom: 16px;">
+                            <button class="btn btn-secondary">A) At the very end of the list.</button>
+                            <button class="btn btn-secondary">B) Between "Stomach" and "Small Intestine".</button>
+                            <button class="btn btn-secondary">C) Between "Mouth" and "Oesophagus".</button>
+                        </div>
+                        <div id="think-answer" style="margin-top: 16px; padding: 16px; background: rgba(0, 200, 83, 0.1); border-radius: 8px; border-left: 4px solid var(--color-success); display: none;">
+                            <strong>Answer:</strong> C) Between "Mouth" and "Oesophagus." The order of items in the list is crucial because it represents the actual physical path. The pharynx is the anatomical connection between the mouth and the oesophagus.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="advanced-mode" style="display:none">
+                    <!-- A1. Friendly Guide -->
+                    <div class="card">
+                        <h2 class="card-title">Your Friendly Guide</h2>
+                        <p style="line-height: 1.8;">
+                            Think of the digestive system as a <strong>factory assembly line</strong>, and the list in our code is the map of the factory floor. The <code>for</code> loop is like a <strong>conveyor belt</strong> that takes the food (our product) to each station (organ) in the correct order to be processed.
+                        </p>
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255, 193, 7, 0.1); border-radius: 8px; border-left: 4px solid var(--color-warning);">
+                            <strong>💡 Common Mistake:</strong> Getting the order of the organs wrong in the list. This would create a biologically incorrect simulation. Always double-check the sequence against a reliable source.
+                        </div>
+                    </div>
+                    
+                    <!-- A2. Core Logic & Formula -->
+                    <div class="card">
+                        <h2 class="card-title">Core Logic & Formula</h2>
+                        <p style="margin-bottom: 16px;">This problem uses a fundamental programming concept: <strong>iteration over a sequence</strong>.</p>
+                        <div class="formula-box">for part in digestive_path</div>
+                        <p style="margin-top: 16px; line-height: 1.8;">
+                            <strong>Sequence</strong>: The Python <code>list</code> is a type of sequence. It's an ordered collection of items. In our <code>digestive_path</code>, the order is critical to correctly model the real-world process.<br>
+                            <strong>Iteration</strong>: The <code>for</code> loop is a control structure that performs <strong>iteration</strong>. It "iterates" or "loops" over each item in the sequence, executing the code inside the loop once for each item, from beginning to end.
+                        </p>
+                    </div>
+                    
+                    <!-- A3. Hints -->
+                    <div class="card">
+                        <h2 class="card-title">💡 Helpful Hints</h2>
+                        <div class="hint-box">
+                            <div class="hint-content">
+                                <strong>Common Mistakes:</strong>
+                                <ul>
+                                    <li>Getting the order of the organs wrong in the list. This would create a biologically incorrect simulation. Always double-check the sequence against a reliable source.</li>
+                                </ul>
+                                <strong style="display: block; margin-top: 16px;">Pro Tips:</strong>
+                                <ul>
+                                    <li>Lists are mutable, which means you can change them! You can use methods like <code>list.append()</code> to add an item to the end or <code>list.insert()</code> to add an item at a specific position, as required by the challenge question.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A4. Reflection Prompts -->
+                    <div class="card">
+                        <h2 class="card-title">Reflection Space</h2>
+                        <p style="margin-bottom: 16px;">
+                            The digestive system has "accessory organs" like the Liver, Gallbladder, and Pancreas that food doesn't pass <em>through</em>, but which are essential for digestion. How might you change the program to mention their roles without adding them to the main <code>digestive_path</code> list?
+                        </p>
+                        <textarea class="reflection-area" placeholder="Write your thoughts here..."></textarea>
+                        <div style="margin-top: 16px;">
+                            <button id="review-reflection" class="btn btn-primary">Get AI Feedback</button>
+                            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">
+                                Your reflection is processed anonymously for feedback only.
+                            </p>
+                        </div>
+                        <div id="ai-feedback" class="results-panel" style="display: none;">
+                            <h3 style="margin-bottom: 12px; font-weight: 600;">AI Feedback</h3>
+                            <p id="ai-feedback-content">Analyzing...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- A5. Real-World Applications -->
+                    <div class="card">
+                        <h2 class="card-title">📈 Real-World Applications</h2>
+                        <div class="real-world-grid">
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🧬</div>
+                                <h4>Biology & Bioinformatics</h4>
+                                <p>Simulating protein folding sequences or gene expression pathways.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🚚</div>
+                                <h4>Logistics</h4>
+                                <p>Planning delivery routes for a truck, where each stop is an item in a list.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🌐</div>
+                                <h4>Web Development</h4>
+                                <p>Displaying a list of news articles or social media posts in chronological order.</p>
+                            </div>
+                            <div class="real-world-item">
+                                <div class="real-world-icon">🤖</div>
+                                <h4>Automation</h4>
+                                <p>Executing a series of commands in a specific order to set up a server or run a test.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- A6. Fun Facts -->
+                    <div class="card">
+                        <div class="fun-fact-box">
+                            <h2 class="card-title">✨ Fun Biology Facts</h2>
+                            <div style="line-height: 1.8;">
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Did you know?</strong> The small intestine isn't small at all! It's about 22 feet (7 meters) long in the average adult.
+                                </p>
+                                <p class="animated-fact" style="margin-bottom: 12px;">
+                                    <strong>Peristalsis:</strong> Food doesn't just fall down your oesophagus due to gravity; muscles contract in a wave-like motion called <em>peristalsis</em> to push it down. That's why you can swallow even while upside down!
+                                </p>
+                                <p class="animated-fact">
+                                    <strong>Digestion Time:</strong> The entire digestive process can take anywhere from 24 to 72 hours.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2025 Charge - Interactive and Fun Learning</p>
+        </footer>
+    </div>
+
+    <!-- Combined JS -->
+   <!-- ===== Combined JS (with updated Interactive Simulation) ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* --- THEME TOGGLE --- */
+  const themeToggleCard = document.getElementById('theme-toggle-card');
+  const themeIcon = document.getElementById('theme-icon');
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  root.setAttribute('data-theme', savedTheme);
+  themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  themeToggleCard.addEventListener('click', () => {
+    const currentTheme = root.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', newTheme);
+    themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', newTheme);
+  });
+
+  /* --- UPDATED INTERACTIVE SIMULATION --- */
+  (function () {
+    const runBtn = document.getElementById('run-sim');
+    const resetBtn = document.getElementById('reset-sim');
+    const pathSelect = document.getElementById('path-select');
+    const info = document.getElementById('organ-info');
+    const pathOutput = document.getElementById('path-output');
+    const pharynxGroup = document.getElementById('organ-pharynx');
+
+    const organs = {
+      "Mouth": "organ-mouth",
+      "Pharynx": "organ-pharynx",
+      "Oesophagus": "organ-oesophagus",
+      "Stomach": "organ-stomach",
+      "Small Intestine": "organ-smallintestine",
+      "Large Intestine": "organ-largeintestine",
+      "Anus": "organ-anus"
+    };
+
+    const descriptions = {
+      "Mouth": "Food enters and is chewed.",
+      "Pharynx": "Connects mouth to oesophagus.",
+      "Oesophagus": "Pushes food to stomach.",
+      "Stomach": "Breaks food with acid and enzymes.",
+      "Small Intestine": "Absorbs nutrients.",
+      "Large Intestine": "Absorbs water and forms waste.",
+      "Anus": "Releases waste."
+    };
+
+    const standard = ["Mouth", "Oesophagus", "Stomach", "Small Intestine", "Large Intestine", "Anus"];
+    const withPharynx = ["Mouth", "Pharynx", "Oesophagus", "Stomach", "Small Intestine", "Large Intestine", "Anus"];
+
+    let timer = null, step = 0;
+
+    function clearActive() {
+      Object.values(organs).forEach(id => document.getElementById(id)?.classList.remove('active'));
+    }
+
+    function showPharynx(show) {
+      if (pharynxGroup) pharynxGroup.style.display = show ? 'block' : 'none';
+    }
+
+    function runSimulation() {
+      resetSimulation();
+      const isPharynx = pathSelect.value === 'with-pharynx';
+      const currentPath = isPharynx ? withPharynx : standard;
+      showPharynx(isPharynx);
+      pathOutput.textContent = currentPath.join(' → ');
+      info.textContent = 'Simulation running...';
+      step = 0;
+
+      timer = setInterval(() => {
+        if (step >= currentPath.length) {
+          clearInterval(timer);
+          timer = null;
+          info.textContent = '✅ Simulation complete!';
+          return;
+        }
+        const organ = currentPath[step];
+        clearActive();
+        document.getElementById(organs[organ])?.classList.add('active');
+        info.textContent = `Now at: ${organ} — ${descriptions[organ]}`;
+        pathOutput.textContent = currentPath.slice(0, step + 1).join(' → ');
+        step++;
+      }, 1400);
+    }
+
+    function resetSimulation() {
+      if (timer) clearInterval(timer);
+      clearActive();
+      showPharynx(pathSelect.value === 'with-pharynx');
+      const path = pathSelect.value === 'with-pharynx' ? withPharynx : standard;
+      pathOutput.textContent = path.join(' → ');
+      info.textContent = 'Click “Run Simulation” to start';
+    }
+
+    if (runBtn && resetBtn && pathSelect) {
+      runBtn.addEventListener('click', runSimulation);
+      resetBtn.addEventListener('click', resetSimulation);
+      pathSelect.addEventListener('change', resetSimulation);
+      resetSimulation();
+    }
+  })();
+
+  /* --- MODE BUTTONS (Basic/Advanced) --- */
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  const basicModeDiv = document.getElementById('basic-mode');
+  const advancedModeDiv = document.getElementById('advanced-mode');
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.mode === 'basic') {
+        basicModeDiv.style.display = 'block';
+        advancedModeDiv.style.display = 'none';
+      } else {
+        basicModeDiv.style.display = 'none';
+        advancedModeDiv.style.display = 'block';
+      }
+    });
+  });
+
+  /* --- FUN FACTS LOOP --- */
+  const funFacts = document.querySelectorAll('.animated-fact');
+  let currentIndex = 0;
+  const fadeTime = 600;
+  const displayTime = 7000;
+  funFacts.forEach(fact => {
+    fact.style.opacity = '0';
+    fact.style.transition = `opacity ${fadeTime}ms ease-in-out`;
+    fact.style.display = 'none';
+  });
+  function cycleFacts() {
+    funFacts.forEach(f => { f.style.opacity = '0'; f.style.display = 'none'; });
+    const current = funFacts[currentIndex];
+    current.style.display = 'block';
+    setTimeout(() => current.style.opacity = '1', 50);
+    setTimeout(() => {
+      current.style.opacity = '0';
+      setTimeout(() => {
+        current.style.display = 'none';
+        currentIndex = (currentIndex + 1) % funFacts.length;
+        cycleFacts();
+      }, fadeTime);
+    }, displayTime);
+  }
+  if (funFacts.length > 0) cycleFacts();
+
+  /* --- THINK & DECIDE --- */
+  const thinkButtons = document.querySelectorAll('#think-answer-buttons .btn');
+  const answerDiv = document.getElementById('think-answer');
+  const correctAnswerText = 'C) Between "Mouth" and "Oesophagus."';
+  thinkButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      thinkButtons.forEach(b => b.disabled = true);
+      const btnText = btn.textContent.trim();
+      const correctLetter = correctAnswerText.charAt(0);
+      const selectedLetter = btnText.charAt(0);
+      if (selectedLetter === correctLetter) {
+        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+        btn.style.color = 'white';
+        btn.textContent = '✔ ' + btnText;
+      } else {
+        btn.style.background = 'linear-gradient(135deg, #ff3d00, #ff5722)';
+        btn.style.color = 'white';
+        btn.textContent = '✖ ' + btnText;
+        thinkButtons.forEach(b => {
+          if (b.textContent.trim().charAt(0) === correctLetter) {
+            b.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+            b.style.color = 'white';
+            b.textContent = '✔ ' + b.textContent.trim();
+          }
+        });
+      }
+      answerDiv.style.display = 'block';
+    });
+  });
+
+  /* --- PYTHON EDITOR (CodeMirror) --- */
+  const editorElement = document.getElementById("python-editor");
+  if (editorElement) {
+    const editor = CodeMirror(editorElement, {
+      value: `# A list representing the main path of the digestive system\ndigestive_path = ["Mouth", "Oesophagus", "Stomach", "Small Intestine", "Large Intestine", "Anus"]\n\nprint("The food's journey begins!")\nprint("-------------------------")\n\n# Loop through each part in the list and print it\nfor part in digestive_path:\n    print(f"→ Now entering the: {part}")\n\nprint("-------------------------")\nprint("The journey is complete!")`,
+      mode: "python",
+      theme: "dracula",
+      lineNumbers: true,
+      tabSize: 4,
+      indentUnit: 4,
+    });
+    const runBtn = document.getElementById("run-python");
+    const outputBox = document.getElementById("python-output");
+    runBtn.addEventListener("click", async () => {
+      const code = editor.getValue().trim();
+      outputBox.textContent = "⏳ Running your Python code...";
+      outputBox.style.color = "#00ffb0";
+      try {
+        const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            language: "python",
+            version: "3.10.0",
+            files: [{ content: code }],
+          })
+        });
+        const data = await response.json();
+        let outputText = "";
+        if (data.run) {
+          const stdout = data.run.stdout?.trim();
+          const stderr = data.run.stderr?.trim();
+          if (stderr) outputText += "❌ Error:\n" + stderr + "\n\n";
+          if (stdout) outputText += "✅ Output:\n" + stdout;
+          if (!stdout && !stderr) outputText = "⚠️ No output or errors returned.";
+        } else {
+          outputText = "⚠️ Unexpected API response.";
+        }
+        outputBox.textContent = outputText.trim();
+        outputBox.style.color = outputText.includes("Error") ? "#ff6b6b" : "#00ffb0";
+      } catch (err) {
+        outputBox.textContent = "❌ Error running code: " + err.message;
+        outputBox.style.color = "#ff6b6b";
+      }
+    });
+  }
+
+  /* --- AI REFLECTION FEEDBACK --- */
+  const reviewButton = document.getElementById('review-reflection');
+  const reflectionArea = document.querySelector('.reflection-area');
+  const feedbackDiv = document.getElementById('ai-feedback');
+  const feedbackContent = document.getElementById('ai-feedback-content');
+  reviewButton.addEventListener('click', async () => {
+    const reflectionText = reflectionArea.value.trim();
+    if (!reflectionText) {
+      feedbackDiv.style.display = 'block';
+      feedbackContent.textContent = 'Write your thoughts first for AI review!';
+      feedbackContent.style.color = '#ff6b6b';
+      return;
+    }
+    feedbackDiv.style.display = 'block';
+    feedbackContent.textContent = 'Analyzing...';
+    try {
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer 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",
+          "X-Title": "Biology Reflection Tool",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "deepseek/deepseek-chat-v3.1:free",
+          messages: [
+            {
+              role: "system",
+              content: "You are a biology and programming tutor. Review a student's explanation of using lists and loops to model the digestive system for clarity and accuracy (max 100 words). Rate clarity (1–5), list strengths, check for accuracy, and suggest 1–2 improvements for a non-expert audience. Keep feedback concise and encouraging. Note: give the response in html div format"
+            },
+            { role: "user", content: `Student explanation: "${reflectionText}"` }
+          ],
+          max_tokens: 150
+        })
+      });
+      const data = await response.json();
+      if (data.choices && data.choices[0]?.message?.content) {
+        let htmlContent = data.choices[0].message.content.trim();
+        htmlContent = htmlContent.replace(/<\｜.*?\｜>/g, '').replace(/\\n/g, '').trim();
+        feedbackContent.innerHTML = htmlContent;
+        feedbackContent.style.color = '#3b82f6';
+      } else {
+        feedbackContent.innerHTML = '<div>⚠️ Unexpected API response format.</div>';
+        feedbackContent.style.color = '#f08a5d';
+      }
+    } catch (err) {
+      feedbackContent.textContent = '❌ Error fetching feedback: ' + err.message;
+      feedbackContent.style.color = '#ff6b6b';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
